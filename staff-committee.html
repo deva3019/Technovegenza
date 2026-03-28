@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Committee | Technovegenza 2026</title>
+    <link rel="icon" type="image/png" href="assets/images/main-logo.png">
+    <link rel="apple-touch-icon" href="assets/images/main-logo.png">    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+        .font-tech { font-family: 'Share Tech Mono', monospace; }
+
+        /* Card Hover Glows */
+        .tier-1-glow:hover { box-shadow: 0 0 40px rgba(234, 179, 8, 0.2); } /* Gold */
+        .tier-2-glow:hover { box-shadow: 0 0 20px rgba(6, 182, 212, 0.15); } /* Cyan */
+        .tier-3-glow:hover { box-shadow: 0 0 15px rgba(168, 85, 247, 0.15); } /* Purple */
+
+        /* Rank Badge Shape */
+        .rank-badge {
+            clip-path: polygon(10% 0, 90% 0, 100% 100%, 0% 100%);
+        }
+    </style>
+</head>
+<body class="bg-[#020202] text-white selection:bg-cyan-500 selection:text-black min-h-screen flex flex-col overflow-x-hidden">
+
+    <canvas id="storm-canvas" class="fixed inset-0 z-0 pointer-events-none"></canvas>
+    <div class="fixed inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 pointer-events-none z-0"></div>
+    <div id="flash-overlay" class="fixed inset-0 bg-white opacity-0 pointer-events-none z-50 transition-opacity duration-75"></div>
+
+    <nav class="fixed top-0 w-full z-40 bg-black/80 backdrop-blur-md border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <a href="index.html" class="flex flex-col leading-none group">
+                <span class="text-[10px] md:text-xs text-gray-400 font-tech tracking-widest uppercase group-hover:text-cyan-400 transition">CIET Presents</span>
+                <span class="text-lg md:text-xl font-bold tracking-tighter text-white font-orbitron">TECHNO<span class="text-cyan-400">VEGENZA</span></span>
+            </a>
+
+            <div class="hidden md:flex items-center gap-8 text-sm font-bold tracking-widest text-gray-400 font-orbitron">
+                 <div class="relative group h-20 flex items-center cursor-pointer">
+                    <span class="text-white text-glow flex items-center gap-1">
+                        COMMITTEE <i class="ph-bold ph-caret-down text-cyan-500"></i>
+                    </span>
+                    <div class="absolute top-16 left-1/2 -translate-x-1/2 pt-4 w-48 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform group-hover:translate-y-0 translate-y-2">
+                        <div class="bg-black/90 backdrop-blur-xl border border-white/10 shadow-[0_0_30px_rgba(6,182,212,0.15)] rounded-sm overflow-hidden flex flex-col">
+                            <a href="staff-committee.html" class="px-5 py-3 text-xs text-black bg-cyan-500 font-tech tracking-widest">STAFF</a>
+                            <a href="student_committee.html" class="px-5 py-3 text-xs text-white hover:bg-cyan-500 hover:text-black transition border-b border-white/5 font-tech tracking-widest">STUDENT</a>
+                        </div>
+                    </div>
+                </div>
+                <a href="developers.html" class="hover:text-white hover:text-glow transition">DEVELOPERS</a>
+                <a href="departments.html" class="px-6 py-2 border border-cyan-500/50 text-cyan-400 hover:bg-cyan-500 hover:text-black transition rounded-sm">DEPARTMENTS</a>
+            </div>
+
+            <button id="menu-btn" class="md:hidden text-white text-2xl"><i class="ph-bold ph-list"></i></button>
+        </div>
+    </nav>
+    
+    <div id="mobile-menu" class="fixed inset-0 bg-black/95 backdrop-blur-xl z-50 flex flex-col justify-center items-center gap-8 md:hidden translate-x-full transition-transform duration-300">
+        <button id="close-menu" class="absolute top-6 right-6 text-3xl text-gray-500 hover:text-white"><i class="ph-bold ph-x"></i></button>
+        <a href="student_committee.html" class="text-xl font-orbitron font-bold text-gray-400 hover:text-white transition">STUDENT COMMITTEE</a>
+        <a href="staff-committee.html" class="text-xl font-orbitron font-bold text-cyan-400">STAFF COMMITTEE</a>
+        <a href="developers.html" class="text-xl font-orbitron font-bold text-gray-400 hover:text-white transition">DEVELOPERS</a>
+    </div>
+
+
+    <main class="relative z-10 pt-32 pb-24 px-6 w-full max-w-7xl mx-auto">
+        
+        <div class="text-center mb-20 animate-fade-in-up">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-cyan-500/30 bg-cyan-950/20 text-cyan-400 text-[10px] font-tech uppercase tracking-[0.2em] mb-4">
+                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                Official Hierarchy
+            </div>
+            <h1 class="text-4xl md:text-6xl font-black font-orbitron tracking-tight mb-4">
+                THE <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500 text-glow">HIGH COMMAND</span>
+            </h1>
+            <p class="text-gray-500 max-w-2xl mx-auto text-sm md:text-base font-tech">
+                The visionaries and architects behind Technovegenza 2026.
+            </p>
+        </div>
+
+
+        <section class="mb-24">
+            <div class="flex items-center gap-4 mb-12">
+                <div class="h-px bg-gradient-to-r from-transparent via-yellow-500/50 to-transparent flex-1"></div>
+                <h2 class="text-yellow-500 font-orbitron font-bold tracking-widest text-lg uppercase flex items-center gap-2">
+                    <i class="ph-fill ph-crown"></i> Leadership
+                </h2>
+                <div class="h-px bg-gradient-to-r from-transparent via-yellow-500/50 to-transparent flex-1"></div>
+            </div>
+
+            <div id="leadership-grid" class="flex flex-wrap justify-center gap-8">
+                </div>
+        </section>
+
+
+        <section class="mb-24">
+            <div class="flex items-center gap-4 mb-10">
+                <div class="h-px bg-white/10 flex-1"></div>
+                <h2 class="text-cyan-400 font-orbitron font-bold tracking-widest text-lg uppercase flex items-center gap-2">
+                    <i class="ph-bold ph-squares-four"></i> Heads of Departments
+                </h2>
+                <div class="h-px bg-white/10 flex-1"></div>
+            </div>
+
+            <div id="hod-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                </div>
+        </section>
+
+
+        <section>
+            <div class="flex items-center gap-4 mb-10">
+                <div class="h-px bg-white/10 flex-1"></div>
+                <h2 class="text-purple-400 font-orbitron font-bold tracking-widest text-lg uppercase flex items-center gap-2">
+                    <i class="ph-bold ph-users-three"></i> Staff Coordinators
+                </h2>
+                <div class="h-px bg-white/10 flex-1"></div>
+            </div>
+
+            <div id="coordinator-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                 </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-white/10 bg-black py-8 z-10 relative text-center">
+        <p class="text-gray-600 text-xs font-tech uppercase tracking-widest">
+            © 2026 Technovegenza CIET. Authorized Personnel Only.
+        </p>
+    </footer>
+
+    <script src="js/thunder.js" defer></script>
+    <script src="js/staff-committee.js" defer></script>
+    
+    <script>
+        const menuBtn = document.getElementById('menu-btn');
+        const closeMenu = document.getElementById('close-menu');
+        const mobileMenu = document.getElementById('mobile-menu');
+        function toggleMenu() { mobileMenu.classList.toggle('translate-x-full'); }
+        menuBtn.addEventListener('click', toggleMenu);
+        closeMenu.addEventListener('click', toggleMenu);
+         document.addEventListener("DOMContentLoaded", () => {
+    
+    // ==============================================
+    // 1. SMART AUDIO AUTOPLAY
+    // ==============================================
+    const audio = document.getElementById('thunder-sound');
+    let hasPlayed = false;
+
+    if(audio) {
+        const playSoundOnce = () => {
+            if (hasPlayed) return;
+            const playPromise = audio.play();
+            if (playPromise !== undefined) {
+                playPromise.then(() => { hasPlayed = true; }).catch(() => {});
+            }
+        };
+        playSoundOnce();
+        document.addEventListener('click', () => {
+            if (!hasPlayed) { audio.play(); hasPlayed = true; }
+        }, { once: true });
+    }
+
+    // ==============================================
+    // 2. COUNTDOWN (Safe Mode)
+    // ==============================================
+    const targetDate = new Date("Feb 27, 2026 09:00:00").getTime();
+    const elDays = document.getElementById("days");
+    
+    // Only run timer if the element exists on this page
+    if(elDays) {
+        setInterval(() => {
+            const now = new Date().getTime();
+            const dist = targetDate - now;
+            if (dist < 0) return;
+            document.getElementById("days").innerText = Math.floor(dist / (1000 * 60 * 60 * 24)).toString().padStart(2, '0');
+            document.getElementById("hours").innerText = Math.floor((dist % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)).toString().padStart(2, '0');
+            document.getElementById("minutes").innerText = Math.floor((dist % (1000 * 60 * 60)) / (1000 * 60)).toString().padStart(2, '0');
+            document.getElementById("seconds").innerText = Math.floor((dist % (1000 * 60)) / 1000).toString().padStart(2, '0');
+        }, 1000);
+    }
+
+    // ==============================================
+    // 3. THUNDER ENGINE (Fixed for All Pages)
+    // ==============================================
+    const canvas = document.getElementById('storm-canvas');
+    
+    // If no canvas on this page, stop script here
+    if (!canvas) return; 
+
+    const ctx = canvas.getContext('2d', { alpha: false });
+    const flashOverlay = document.getElementById('flash-overlay');
+    
+    // These might be null on Staff page, that's okay now
+    const logoContainer = document.getElementById('hero-logo-container');
+    const heroText = document.querySelector('h1'); 
+
+    let w, h, bolts = [];
+
+    const resize = () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+    };
+    window.addEventListener('resize', resize);
+    resize();
+
+    class Bolt {
+        constructor() {
+            this.segments = [];
+            this.life = 0;
+            this.maxLife = 12; 
+            this.alpha = 1;
+            let x = Math.random() * w;
+            let y = 0;
+            while(y < h) {
+                let nextX = x + (Math.random() - 0.5) * 160; 
+                let nextY = y + Math.random() * 50 + 40; 
+                this.segments.push({x, y, nextX, nextY});
+                x = nextX;
+                y = nextY;
+            }
+        }
+        draw() {
+            this.life++;
+            this.alpha = 1 - (this.life / this.maxLife);
+            if(this.alpha <= 0) return;
+
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(200, 230, 255, ${this.alpha})`;
+            ctx.lineWidth = 2;
+            ctx.shadowBlur = 15; 
+            ctx.shadowColor = "rgba(6, 182, 212, 0.9)";
+            for(let seg of this.segments) {
+                ctx.moveTo(seg.x, seg.y);
+                ctx.lineTo(seg.nextX, seg.nextY);
+            }
+            ctx.stroke();
+        }
+    }
+
+    const triggerFlash = () => {
+        if(flashOverlay) {
+            flashOverlay.style.opacity = "0.2"; 
+            // Only apply glitch if elements exist
+            if(logoContainer) logoContainer.classList.add('glitch-active');
+            if(heroText) heroText.classList.add('glitch-active');
+            
+            setTimeout(() => { 
+                flashOverlay.style.opacity = "0"; 
+                if(logoContainer) logoContainer.classList.remove('glitch-active');
+                if(heroText) heroText.classList.remove('glitch-active');
+            }, 100);
+        }
+    };
+
+    const loop = () => {
+        ctx.clearRect(0, 0, w, h); // Clears the canvas
+        
+        // Draw bolts
+        for (let i = bolts.length - 1; i >= 0; i--) {
+            bolts[i].draw();
+            if (bolts[i].life > bolts[i].maxLife) bolts.splice(i, 1);
+        }
+        requestAnimationFrame(loop);
+    };
+
+    const scheduleNextStrike = () => {
+        const delay = Math.random() * 2000 + 1000; // Slower frequency for better performance
+        setTimeout(() => {
+            if(document.visibilityState === 'visible') {
+                bolts.push(new Bolt());
+                triggerFlash();
+            }
+            scheduleNextStrike();
+        }, delay);
+    };
+
+    loop();
+    scheduleNextStrike();
+});
+    </script>
+</body>
+</html>

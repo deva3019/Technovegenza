@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technovegenza 2026 | National Symposium | CIET</title>
+    <link rel="icon" type="image/png" href="assets/images/main-logo.png">
+    <link rel="apple-touch-icon" href="assets/images/main-logo.png">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Outfit:wght@300;400;500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+        
+        /* Ensure Flash covers Navbar (Z-Index 100) */
+        #flash-overlay {
+            position: fixed; inset: 0; background: white;
+            opacity: 0; pointer-events: none; z-index: 100;
+            transition: opacity 0.08s ease-out;
+        }
+    </style>
+</head>
+<body class="selection:bg-cyan-500 selection:text-black bg-[#020202] text-white">
+
+    <canvas id="storm-canvas"></canvas>
+    <div id="flash-overlay"></div>
+
+<nav class="fixed top-0 w-full z-50 bg-black/60 backdrop-blur-md border-b border-white/5 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            
+            <a href="index.html" class="flex flex-col leading-none z-50 group">
+                <span class="text-[10px] md:text-xs text-gray-400 font-tech tracking-widest uppercase group-hover:text-cyan-400 transition">CIET Presents</span>
+                <span class="text-lg md:text-xl font-bold tracking-tighter text-white font-orbitron">TECHNO<span class="text-cyan-400">VEGENZA</span></span>
+            </a>
+
+            <div class="hidden md:flex items-center gap-8">
+                <div class="flex gap-8 text-sm font-bold tracking-widest text-gray-400 font-orbitron items-center">
+                    
+                    <div class="relative group">
+                        <button class="hover:text-white hover:text-glow transition-all duration-300 flex items-center gap-1 py-4">
+                            COMMITTEE <i class="ph-bold ph-caret-down text-cyan-500 text-xs"></i>
+                        </button>
+                        
+                        <div class="absolute top-full left-1/2 -translate-x-1/2 w-56 pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform group-hover:translate-y-0 translate-y-2">
+                            <div class="bg-black/90 backdrop-blur-xl border border-white/10 shadow-[0_0_30px_rgba(6,182,212,0.15)] rounded-sm overflow-hidden flex flex-col">
+                                <a href="staff-committee.html" class="px-6 py-4 text-xs hover:bg-cyan-500/10 hover:text-cyan-400 transition flex justify-between items-center group/item">
+                                    STAFF <i class="ph-bold ph-arrow-right opacity-0 group-hover/item:opacity-100 transition-opacity"></i>
+                                </a> 
+                                <a href="student_committee.html" class="px-6 py-4 text-xs hover:bg-cyan-500/10 hover:text-cyan-400 transition border-b border-white/5 flex justify-between items-center group/item">
+                                    STUDENT <i class="ph-bold ph-arrow-right opacity-0 group-hover/item:opacity-100 transition-opacity"></i>
+                                </a>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="developers.html" class="hover:text-white hover:text-glow transition-all duration-300">DEVELOPERS</a>
+                </div>
+                
+                <a href="departments.html" class="relative group px-6 py-2.5 overflow-hidden rounded-sm bg-transparent border border-cyan-500/50 text-cyan-400 font-bold text-sm tracking-widest shadow-[0_0_15px_rgba(6,182,212,0.2)] transition-all hover:bg-cyan-500 hover:text-black hover:shadow-[0_0_30px_cyan] font-orbitron">
+                    <span class="relative z-10 flex items-center gap-2">DEPARTMENTS <i class="ph-bold ph-squares-four"></i></span>
+                </a>
+            </div>
+
+            <button id="menu-btn" class="md:hidden text-white text-2xl z-50 focus:outline-none hover:text-cyan-400 transition">
+                <i class="ph-bold ph-list"></i>
+            </button>
+        </div>
+    </nav>
+
+<div id="mobile-menu" class="fixed inset-0 bg-black/95 backdrop-blur-xl z-40 flex flex-col justify-center items-center gap-8 md:hidden translate-x-full transition-transform duration-300">
+        <div class="flex flex-col items-center gap-4 border-b border-white/10 pb-6 w-64 text-center">
+            <span class="text-gray-500 text-xs font-tech tracking-widest uppercase">Committee</span>
+            <a href="staff-committee.html" class="text-xl font-orbitron font-bold text-white hover:text-cyan-400 transition">STAFF</a>
+            <a href="student_committee.html" class="text-xl font-orbitron font-bold text-white hover:text-cyan-400 transition">STUDENT</a>
+            
+        </div>
+
+        <a href="developers.html" class="text-2xl font-orbitron font-bold text-white mobile-link hover:text-cyan-400 transition">DEVELOPERS</a>
+        <a href="departments.html" class="px-8 py-3 border border-cyan-500 text-cyan-400 font-bold font-orbitron rounded-sm text-xl mobile-link hover:bg-cyan-500 hover:text-black transition shadow-[0_0_20px_rgba(6,182,212,0.3)]">
+            DEPARTMENTS
+        </a>
+    </div>
+
+    <audio id="landing-audio" src="assets/audio/intro-thunder.mp3" preload="auto"></audio>
+
+    <section class="relative min-h-screen flex flex-col justify-center items-center px-4 pt-24 pb-12 z-10">
+        
+        <div class="flex items-center gap-3 mb-10 animate-fade-in-down">
+            <span class="w-3 h-3 rounded-full bg-red-600 animate-pulse shadow-[0_0_10px_red]"></span>
+            <span class="text-cyan-400 font-orbitron tracking-[0.2em] text-sm md:text-base border border-cyan-500/30 px-5 py-1.5 rounded-full bg-cyan-950/20 backdrop-blur-sm">
+                27 . 02 . 2026
+            </span>
+        </div>
+
+        <div id="hero-logo-container" class="mb-12 w-full max-w-[350px] md:max-w-3xl perspective-1000">
+            <img src="assets/images/mainLogo.png" class="w-full object-contain drop-shadow-[0_0_60px_rgba(6,182,212,0.2)]" alt="Technovegenza Logo">
+        </div>
+
+        <h1 class="text-3xl md:text-5xl font-black text-center mb-8 leading-none tracking-wide font-orbitron">
+            POWERED BY <br class="md:hidden" /> <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500 text-glow">COMPUTING</span>
+        </h1>
+
+        <div class="grid grid-cols-4 gap-3 md:gap-8 mb-16 text-center w-full max-w-3xl px-2">
+            <div class="timer-box p-4 md:p-6 rounded-sm backdrop-blur-md">
+                <span id="days" class="block text-2xl md:text-6xl font-black text-white font-orbitron">00</span>
+                <span class="text-[10px] md:text-sm text-gray-500 uppercase tracking-widest font-bold">Days</span>
+            </div>
+            <div class="timer-box p-4 md:p-6 rounded-sm backdrop-blur-md">
+                <span id="hours" class="block text-2xl md:text-6xl font-black text-white font-orbitron">00</span>
+                <span class="text-[10px] md:text-sm text-gray-500 uppercase tracking-widest font-bold">Hrs</span>
+            </div>
+            <div class="timer-box p-4 md:p-6 rounded-sm backdrop-blur-md">
+                <span id="minutes" class="block text-2xl md:text-6xl font-black text-white font-orbitron">00</span>
+                <span class="text-[10px] md:text-sm text-gray-500 uppercase tracking-widest font-bold">Min</span>
+            </div>
+            <div class="timer-box p-4 md:p-6 rounded-sm backdrop-blur-md border border-cyan-500/30 shadow-[0_0_20px_rgba(6,182,212,0.1)]">
+                <span id="seconds" class="block text-2xl md:text-6xl font-black text-cyan-400 font-orbitron">00</span>
+                <span class="text-[10px] md:text-sm text-cyan-500/70 uppercase tracking-widest font-bold">Sec</span>
+            </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-5 w-full max-w-md md:max-w-none justify-center">
+            <a href="departments.html" class="bg-white text-black px-10 py-4 rounded-sm font-bold text-lg font-orbitron uppercase tracking-widest hover:bg-cyan-400 hover:scale-105 transition-all shadow-[0_0_20px_rgba(255,255,255,0.2)] text-center">
+                Register Now
+            </a>
+            <a href="departments.html" class="px-10 py-4 rounded-sm border border-white/20 hover:bg-white/5 hover:border-cyan-400 text-white font-bold text-center text-lg font-orbitron uppercase tracking-widest transition-all backdrop-blur-sm flex items-center justify-center gap-3 group">
+                Enter The Arena <i class="ph-bold ph-arrow-right group-hover:translate-x-1 transition-transform text-cyan-400"></i>
+            </a>
+        </div>
+    </section>
+
+    <section id="about" class="py-24 relative z-10 bg-gradient-to-b from-black/90 to-[#050505] border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+                
+                <div class="order-2 md:order-1">
+                    <h2 class="text-sm font-orbitron text-cyan-500 tracking-widest uppercase mb-4 flex items-center gap-2">
+                        <span class="w-8 h-[1px] bg-cyan-500"></span> The Legacy
+                    </h2>
+                    <h3 class="text-4xl md:text-6xl font-bold mb-8 text-white leading-none font-orbitron">
+                        Engineering the <br><span class="text-gray-600">Impossible.</span>
+                    </h3>
+                    <p class="text-gray-400 leading-relaxed mb-6 text-lg">
+                        Technovegenza 2026 is the national-level technical symposium of <strong>CIET (Coimbatore Institute of Engineering and Technology)</strong>. It is a convergence of intellect, creativity, and technical prowess.
+                    </p>
+                    <p class="text-gray-400 leading-relaxed mb-10 text-lg">
+                        This year, we are breaking barriers with themes revolving around AI, Sustainable Engineering, and Digital Transformation.
+                    </p>
+
+                    <div class="flex flex-wrap gap-12 border-t border-white/10 pt-10">
+                        <div>
+                            <span class="block text-4xl font-black text-white mb-1 font-orbitron">50+</span>
+                            <span class="text-xs text-gray-500 uppercase tracking-widest font-bold">Events</span>
+                        </div>
+                        <div>
+                            <span class="block text-4xl font-black text-white mb-1 font-orbitron">₹1L+</span>
+                            <span class="text-xs text-gray-500 uppercase tracking-widest font-bold">Prize Pool</span>
+                        </div>
+                        <div>
+                            <span class="block text-4xl font-black text-white mb-1 font-orbitron">Overall Champion</span>
+                            <span class="text-xs text-gray-500 uppercase tracking-widest font-bold">Trophy</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="order-1 md:order-2 relative perspective-1000 group">
+                    <div class="absolute inset-0 bg-gradient-to-r from-cyan-500 to-purple-500 blur-3xl opacity-20 group-hover:opacity-30 transition-opacity"></div>
+                    <div class="glass-card p-2 rounded-3xl rotate-1 group-hover:rotate-0 transition-transform duration-700 border border-white/10">
+                        <div class="bg-gray-900 rounded-2xl overflow-hidden relative h-72 md:h-96 flex flex-col items-center justify-center">
+                            <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?q=80&w=2069&auto=format&fit=crop')] bg-cover bg-center opacity-30 mix-blend-overlay group-hover:scale-110 transition-transform duration-1000"></div>
+                            
+                            <div class="relative z-10 text-center p-6">
+                                <div class="w-16 h-16 bg-cyan-500/20 rounded-full flex items-center justify-center mx-auto mb-4 border border-cyan-500/50 text-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.3)]">
+                                    <i class="ph-duotone ph-map-pin text-3xl"></i>
+                                </div>
+                                <h4 class="font-bold text-2xl text-white mb-1 font-orbitron">CIET Campus</h4>
+                                <p class="text-sm text-gray-400 font-tech uppercase tracking-widest">Narasipuram, Coimbatore</p>
+                                <a href="https://maps.app.goo.gl/dR7JWtU19VB9d4pq6" target="_blank" class="inline-block mt-6 text-xs font-bold text-white border-b border-cyan-500 pb-1 hover:text-cyan-400 transition font-orbitron">VIEW ON MAP</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 px-6 relative z-10 bg-[#050505]">
+        <div class="max-w-7xl mx-auto">
+            <div class="relative rounded-[2rem] overflow-hidden bg-gray-900 border border-white/10 group">
+                <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center opacity-30 group-hover:opacity-50 transition-opacity duration-700 mix-blend-luminosity"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+
+                <div class="relative z-10 py-20 px-6 md:py-32 text-center">
+                    <h2 class="text-4xl md:text-8xl font-black text-white mb-8 tracking-tighter font-orbitron">
+                        CHOOSE YOUR <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500">BATTLEFIELD</span>
+                    </h2>
+                    <p class="text-gray-300 max-w-2xl mx-auto text-lg md:text-xl mb-12">
+                        Dive into specific technical and non-technical events curated by each department.
+                    </p>
+                    
+                    <a href="departments.html" class="inline-flex items-center gap-4 bg-white text-black px-12 py-5 rounded-sm font-bold text-xl font-orbitron hover:bg-cyan-400 hover:scale-105 transition-all shadow-[0_0_40px_rgba(255,255,255,0.1)]">
+                        Explore Departments <i class="ph-bold ph-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="border-t border-white/10 bg-black pt-20 pb-10 z-10 relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+                <div class="col-span-1 md:col-span-2">
+                    <span class="text-lg md:text-xl font-bold tracking-tighter text-white font-orbitron">TECHNO<span class="text-cyan-400">VEGENZA</span></span>
+                    <br>
+                    
+                    <p class="text-gray-500 text-sm max-w-sm leading-relaxed">
+                        The Official National Level Technical Symposium of Coimbatore Institute of Engineering and Technology (CIET). Igniting minds since 2010.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-6 uppercase tracking-widest text-sm font-orbitron">Quick Links</h4>
+                    <ul class="space-y-4 text-sm text-gray-500 font-tech uppercase tracking-wide">
+                        <li><a href="departments.html" class="hover:text-cyan-400 transition">Events & Depts</a></li>
+                        <li><a href="staff-committee.html" class="hover:text-cyan-400 transition">Committe</a></li>
+                        <li><a href="developers.html" class="hover:text-cyan-400 transition">Developers</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-6 uppercase tracking-widest text-sm font-orbitron">Contact</h4>
+                    <ul class="space-y-4 text-sm text-gray-500 font-tech tracking-wide">
+                        <li class="flex items-center gap-3"><i class="ph-fill ph-phone text-cyan-500"></i> +91 98765 43210</li>
+                        <li class="flex items-center gap-3"><i class="ph-fill ph-envelope text-cyan-500"></i> help@technovegenza.in</li>
+                        <li class="flex items-center gap-3"><i class="ph-fill ph-map-pin text-cyan-500"></i> CIET Campus, Coimbatore</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-gray-600 font-tech uppercase tracking-widest">
+                <p>© 2026 Technovegenza CIET. All Rights Reserved.</p>
+                <div class="flex gap-4 text-lg">
+                    <a href="#" class="hover:text-white transition"><i class="ph-fill ph-instagram-logo"></i></a>
+                    <a href="#" class="hover:text-white transition"><i class="ph-fill ph-linkedin-logo"></i></a>
+                    <a href="#" class="hover:text-white transition"><i class="ph-fill ph-youtube-logo"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/global.js" defer></script>
+    <script src="js/thunder.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EE (VLSI) - SILICON SYSTEMS | Technovegenza '26</title>
+    <link rel="icon" type="image/png" href="main-logo.png">
+    <link rel="apple-touch-icon" href="assets/images/main-logo.png">    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+        /* THEME: SILICON EMERALD (PCB/Green) */
+        :root { --primary: #10b981; } /* Emerald-500 */
+        
+        .font-mono-tech { font-family: 'Share Tech Mono', monospace; }
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+        
+        /* BACKGROUND WATERMARK */
+        .bg-watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80vw;
+            max-width: 600px;
+            opacity: 0.05;
+            pointer-events: none;
+            z-index: 1;
+            /* Green matrix filter */
+            filter: grayscale(1) brightness(1.5) sepia(1) hue-rotate(100deg) saturate(3);
+        }
+
+        #neural-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; pointer-events: none;
+            /* Dark Green/Black Gradient */
+            background: radial-gradient(circle at center, #022c22 0%, #000000 100%);
+        }
+
+        .tab-active {
+            background: linear-gradient(to bottom, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.05));
+            border-color: var(--primary) !important;
+            color: #fff !important;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+            text-shadow: 0 0 5px rgba(16, 185, 129, 0.8);
+            position: relative;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: var(--primary); }
+
+        /* PCB TRACE ANIMATION */
+        .card-scan {
+            position: absolute; inset: 0;
+            background: linear-gradient(to bottom, transparent 50%, rgba(16, 185, 129, 0.1) 50.5%, transparent 51%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .group:hover .card-scan { opacity: 1; animation: scanMove 2s linear infinite; }
+        @keyframes scanMove { from { background-position: 0 0; } to { background-position: 0 100%; } }
+
+        @media (max-width: 640px) {
+            .hero-title { font-size: 3rem; line-height: 1; }
+        }
+    </style>
+</head>
+<body class="bg-black text-white selection:bg-emerald-500 selection:text-black overflow-x-hidden font-tech">
+
+    <canvas id="neural-canvas"></canvas>
+    <i class="ph-fill ph-microchip bg-watermark text-[400px] text-emerald-500/10"></i>
+
+    <nav class="fixed top-0 w-full z-50 bg-black/80 backdrop-blur-xl border-b border-emerald-500/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
+            <a href="../departments.html" class="flex items-center gap-2 sm:gap-4 group">
+                <div class="p-1.5 sm:p-2 border border-emerald-500/30 rounded group-hover:bg-emerald-500/10 transition">
+                    <i class="ph-bold ph-caret-left text-emerald-400 text-sm sm:text-base"></i>
+                </div>
+                <div>
+                    <span class="block font-orbitron font-bold tracking-widest text-[7px] sm:text-[9px] text-emerald-500/60 uppercase">Return to</span>
+                    <span class="font-orbitron font-bold tracking-widest text-[10px] sm:text-xs text-emerald-100 group-hover:text-white transition uppercase">Sector Select</span>
+                </div>
+            </a>
+            
+            <div class="flex items-center gap-3 sm:gap-4">
+                <div class="text-right font-orbitron">
+                    <p class="text-[7px] sm:text-[9px] text-emerald-600 tracking-widest uppercase">Sector</p>
+                    <p class="text-[10px] sm:text-sm text-emerald-400 font-bold tracking-tighter">SILICON_SYS // 07</p>
+                </div>
+                <div class="h-8 w-8 sm:h-10 sm:w-10 bg-emerald-900/10 border border-emerald-500/30 flex items-center justify-center rounded shadow-[0_0_15px_rgba(16,185,129,0.2)]">
+                    <i class="ph-fill ph-microchip text-emerald-400 text-xl"></i>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="pt-32 sm:pt-40 pb-12 px-4 sm:px-6 relative z-10">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex flex-col items-center text-center">
+                
+                <div class="inline-flex items-center gap-2 sm:gap-3 bg-emerald-950/20 border border-emerald-500/30 px-4 sm:px-5 py-2 rounded-full mb-6 sm:mb-8 backdrop-blur-md">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                    <p class="font-mono-tech text-emerald-400 text-[10px] sm:text-xs tracking-widest uppercase">
+                        Fabrication: <span id="typewriter"></span><span class="animate-pulse">_</span>
+                    </p>
+                </div>
+
+                <h1 class="hero-title text-5xl md:text-9xl font-black mb-6 font-orbitron tracking-tighter text-white uppercase leading-none">
+                    VLSI <span class="text-transparent bg-clip-text bg-gradient-to-t from-emerald-800 to-emerald-400">FOUNDRY</span>
+                </h1>
+
+                <div class="max-w-2xl mx-auto mb-8 sm:mb-12 px-4">
+                    <div class="relative group">
+                        <div class="absolute -inset-1 bg-emerald-500/20 blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
+                        
+                        <div class="relative flex items-center gap-4 bg-emerald-950/20 border border-emerald-500/40 p-4 sm:p-5 rounded-lg backdrop-blur-md">
+                            <div class="flex-shrink-0 w-10 h-10 border border-emerald-500/50 rounded flex items-center justify-center bg-emerald-500/10">
+                                <i class="ph-fill ph-circuitry text-emerald-400 text-xl animate-pulse"></i>
+                            </div>
+                            
+                            <div class="text-left">
+                                <p class="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-emerald-400 mb-1">Status: Circuit Design</p>
+                                <p class="text-gray-300 text-xs sm:text-sm leading-relaxed font-medium">
+                                    <span class="text-emerald-400 font-bold">Forging intelligence</span> at the silicon core..
+                                    Small chips <span class="text-emerald-400 font-bold">Massive impact.</span> 
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-2 p-1 bg-white/5 backdrop-blur-md border border-white/10 rounded-lg w-full sm:w-auto">
+                    <button class="filter-btn tab-active flex-1 sm:flex-none px-4 sm:px-8 py-2.5 sm:py-3 rounded-md font-orbitron text-[9px] sm:text-[11px] font-bold tracking-[0.1em] sm:tracking-[0.2em] transition-all uppercase" data-filter="all">ALL</button>
+                    <button class="filter-btn flex-1 sm:flex-none px-4 sm:px-8 py-2.5 sm:py-3 rounded-md font-orbitron text-[9px] sm:text-[11px] font-bold tracking-[0.1em] sm:tracking-[0.2em] text-emerald-600 hover:text-white transition-all uppercase" data-filter="technical">Technical</button>
+                    <button class="filter-btn flex-1 sm:flex-none px-4 sm:px-8 py-2.5 sm:py-3 rounded-md font-orbitron text-[9px] sm:text-[11px] font-bold tracking-[0.1em] sm:tracking-[0.2em] text-emerald-600 hover:text-white transition-all uppercase" data-filter="non-technical">Non-Technical</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="pb-24 sm:pb-32 px-4 sm:px-6 relative z-10">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8" id="events-container">
+            </div>
+    </section>
+
+    <div id="event-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/95 backdrop-blur-md" id="modal-backdrop"></div>
+        
+        <div class="relative w-full max-w-4xl bg-[#020502] border border-emerald-500/50 rounded shadow-[0_0_50px_rgba(16,185,129,0.15)] overflow-hidden flex flex-col md:flex-row max-h-[90vh]">
+            
+            <div class="w-full md:w-1/3 bg-emerald-950/10 border-b md:border-b-0 md:border-r border-emerald-500/20 p-6 sm:p-8 flex flex-row md:flex-col items-center md:items-start gap-4 md:gap-0">
+                <div class="w-16 h-16 md:w-24 md:h-24 md:mb-6 p-3 border border-emerald-500/20 rounded-full bg-black/50 shrink-0 shadow-[0_0_15px_rgba(16,185,129,0.1)]">
+                   <i class="ph-fill ph-microchip text-4xl text-emerald-500"></i>
+                </div>
+                
+                <div class="flex-1 w-full">
+                    <div id="m-category" class="inline-block text-emerald-400 font-mono-tech text-[9px] sm:text-[10px] tracking-widest border border-emerald-500/30 px-3 py-1 rounded-full mb-4 sm:mb-6 shadow-[0_0_10px_rgba(16,185,129,0.1)]">CATEGORY</div>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-1 gap-4 w-full text-left">
+                        <div>
+                            <p class="text-[8px] sm:text-[10px] text-gray-500 uppercase font-orbitron mb-0.5">Location</p>
+                            <p id="m-venue" class="text-xs sm:text-sm text-white font-bold">---</p>
+                        </div>
+                        <div>
+                            <p class="text-[8px] sm:text-[10px] text-gray-500 uppercase font-orbitron mb-0.5">Formation</p>
+                            <p id="m-type" class="text-xs sm:text-sm text-white font-bold">---</p>
+                        </div>
+                        <div>
+                            <p class="text-[8px] sm:text-[10px] text-gray-500 uppercase font-orbitron mb-0.5">Staff Coordinator</p>
+                            <p id="m-staffCoords" class="text-xs sm:text-sm text-white font-bold">---</p>
+                        </div>
+                        <div>
+                            <p class="text-[8px] sm:text-[10px] text-gray-500 uppercase font-orbitron mb-0.5">Student Coordinator</p>
+                            <p id="m-studentsCoords" class="text-xs sm:text-sm text-white font-bold">---</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex-1 flex flex-col min-h-0">
+                <div class="p-6 sm:p-8 pb-4">
+                    <div class="flex justify-between items-start mb-2">
+                        <h2 id="m-title" class="text-2xl sm:text-4xl font-black font-orbitron text-white leading-tight uppercase">Event Title</h2>
+                        <button id="close-modal" class="p-2 text-gray-500 hover:text-emerald-400 transition">
+                            <i class="ph ph-x text-2xl"></i>
+                        </button>
+                    </div>
+                    <div class="h-1 w-16 sm:w-20 bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]"></div>
+                </div>
+
+                <div class="flex-1 p-6 sm:p-8 pt-0 overflow-y-auto custom-scrollbar font-tech">
+                    <p id="m-desc" class="text-gray-400 text-sm sm:text-base mb-6 sm:mb-8 leading-relaxed">Description...</p>
+                    <h4 class="font-orbitron text-emerald-500 text-[10px] sm:text-xs tracking-[0.3em] mb-4 uppercase">Directives:</h4>
+                    <ul id="m-rules" class="space-y-3 sm:space-y-4 text-xs sm:text-sm text-gray-300">
+                    </ul>
+                </div>
+
+                <div class="p-6 sm:p-8 bg-black border-t border-emerald-500/20">
+                    <a href="https://forms.gle/4fwkjoLNSxJsjviK7" class="block w-full text-center py-3 sm:py-4 bg-emerald-600 hover:bg-emerald-500 text-black font-black font-orbitron text-xs sm:text-sm tracking-[0.2em] transition-all transform active:scale-95 shadow-[0_0_20px_rgba(16,185,129,0.3)]">
+                        INITIATE REGISTRATION
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. TYPEWRITER EFFECT ---
+        const typeElement = document.getElementById('typewriter');
+        const text = "CHIP_ACTIVE";
+        let i = 0;
+        function type() {
+            if (i < text.length) {
+                typeElement.innerHTML += text.charAt(i);
+                i++;
+                setTimeout(type, 150);
+            }
+        }
+        window.onload = type;
+
+        // --- 2. EVENT DATA (Extracted from PDF) ---
+        const events = [
+            { 
+                id: "VLSI01", 
+                name: "LT SPICE (OR) ROBOTICS", 
+                desc: "Correct the given LT Spice circuit to obtain valid outputs and submit a brief analysis.", 
+                category: "technical", 
+                venue: "CC8", 
+                type: "Individual", // Inferred
+                staffCoords: "Mr. S. Arunkumar (99528 21088)", 
+                studentCoords: "Dhesick K (99524 92888)",
+                rules: [
+                    "Only standard tool /model / componenets must be used.",
+                    "Internet usage is rohibited and judges ecisions are final.",
+                    "Judges' decisions are final."
+                ]
+            },
+            { 
+                id: "VLSI02", 
+                name: "Quiz Sprint", 
+                desc: "20-minute rapid-fire technical quiz round.", 
+                category: "technical", 
+                venue: "A302", 
+                type: "Indiv/Team(2)", 
+                staffCoords: "Ms. R. Vaishanavi (63800 66172)", 
+                studentCoords: "Chelvavadhani K.R (63830 01173)",
+                rules: [
+                    "Complete individually or in teams of two.",
+                    "Round lasts 20 minutes.",
+                    "NO mobiles, internet, or external help allowed.",
+                    "Malpractice leads to disqualification.",
+                    "Ties resolved by tie-breaker; Quiz Master's decision is final."
+                ]
+            },
+            { 
+                id: "VLSI03", 
+                name: "IPL Auction", 
+                desc: "Strategic team bidding simulation.", 
+                category: "non-technical", 
+                venue: "CC8", 
+                type: "Team", 
+                staffCoords: "Mr. S. Arunkumar (99528 21088)", 
+                studentCoords: "Tamilarasan K (93611 33499)",
+                rules: [
+                    "All participants must follow the auctioneer's instructions.",
+                    "No unfair practices or external assistance allowed.",
+                    "Teams must maintain discipline.",
+                    "Judge's and organizer's decisions are final."
+                ]
+            },
+            { 
+                id: "VLSI04", 
+                name: "Trash To Textile", 
+                desc: "Create crafts from non-electronic materials.", 
+                category: "non-technical", 
+                venue: "A301", 
+                type: "Individual", 
+                staffCoords: "Ms. S. Keerthana (73396 47996)", 
+                studentCoords: "Kajalakshmi K (88388 84244)",
+                rules: [
+                    "Bring non-electronic materials for decoration/support.",
+                    "Craft must be safe (no sharp/hazardous parts).",
+                    "Ready-made or Pre-Assembled items not allowed.",
+                    "All work must be completed within the time limit."
+                ]
+            }
+        ];
+
+        // --- 3. CARD RENDERER ---
+        const container = document.getElementById('events-container');
+
+        function renderEvents(filter = 'all') {
+            container.innerHTML = '';
+            events.forEach(ev => {
+                if (filter !== 'all' && ev.category !== filter) return;
+
+                const card = document.createElement('div');
+                card.className = "group relative bg-[#050a05] border border-emerald-900 hover:border-emerald-500/50 p-6 rounded-xl overflow-hidden transition-all duration-300 hover:shadow-[0_0_30px_rgba(16,185,129,0.15)] hover:-translate-y-1 cursor-pointer";
+                
+                card.innerHTML = `
+                    <div class="card-scan"></div>
+                    
+                    <div class="flex justify-between items-start mb-4 relative z-10">
+                        <span class="font-mono-tech text-[9px] text-emerald-400 tracking-widest bg-emerald-950/30 border border-emerald-500/20 px-2 py-1 shadow-[0_0_8px_rgba(16,185,129,0.15)]">
+                            ${ev.id}
+                        </span>
+                        <i class="ph ph-microchip text-emerald-500/30 group-hover:text-emerald-400 transition-colors duration-300 text-xl group-hover:drop-shadow-[0_0_8px_rgba(16,185,129,0.8)]"></i>
+                    </div>
+                    
+                    <h3 class="font-orbitron font-bold text-base sm:text-lg mb-2 text-emerald-100 group-hover:text-white relative z-10 uppercase tracking-tight transition-colors">
+                        ${ev.name}
+                    </h3>
+                    
+                    <p class="text-[11px] sm:text-xs text-emerald-600/80 font-tech line-clamp-2 mb-6 relative z-10 group-hover:text-emerald-500 transition-colors">
+                        ${ev.desc}
+                    </p>
+                    
+                    <div class="flex justify-between items-center text-[9px] sm:text-[10px] font-mono-tech uppercase relative z-10">
+                        <span class="text-gray-500 border-l border-emerald-500 pl-2 group-hover:text-gray-400 transition-colors">
+                            ${ev.category}
+                        </span>
+                        <span class="text-emerald-600 group-hover:text-emerald-400 font-bold transition-colors">
+                            INSPECT_LOGIC >>
+                        </span>
+                    </div>
+                `;
+                
+                // Modal Click Event
+                card.addEventListener('click', () => {
+                    const modal = document.getElementById('event-modal');
+                    document.getElementById('m-title').innerText = ev.name;
+                    document.getElementById('m-desc').innerText = ev.desc;
+                    document.getElementById('m-category').innerText = ev.category.toUpperCase();
+                    document.getElementById('m-venue').innerText = ev.venue;
+                    document.getElementById('m-type').innerText = ev.type;
+                    document.getElementById('m-staffCoords').innerText = ev.staffCoords;
+                    document.getElementById('m-studentsCoords').innerText = ev.studentCoords;
+                    
+                    const rulesList = document.getElementById('m-rules');
+                    rulesList.innerHTML = ev.rules.map(rule => `<li>> ${rule}</li>`).join('');
+                    
+                    modal.classList.remove('hidden');
+                });
+                
+                container.appendChild(card);
+            });
+        }
+
+        // Initial Render
+        renderEvents();
+
+        // Filter Buttons
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                // UI Toggle
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('tab-active', 'text-black');
+                    b.classList.add('text-emerald-600'); 
+                });
+                e.target.classList.add('tab-active');
+                e.target.classList.remove('text-emerald-600');
+                
+                // Logic
+                renderEvents(e.target.dataset.filter);
+            });
+        });
+
+        // Close Modal
+        document.getElementById('close-modal').onclick = () => document.getElementById('event-modal').classList.add('hidden');
+        document.getElementById('modal-backdrop').onclick = () => document.getElementById('event-modal').classList.add('hidden');
+
+    </script>
+</body>
+</html>

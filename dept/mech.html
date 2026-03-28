@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MECH - FRICTO | Technovegenza '26</title>
+    <link rel="icon" type="image/png" href="main-logo.png">
+    <link rel="apple-touch-icon" href="assets/images/main-logo.png">    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+        /* Theme: FRICTO (Industrial/Chrome) */
+        /* Primary is a cold, bright steel color */
+        :root { --primary: #d4d4d8; } 
+        
+        .font-mono-tech { font-family: 'Share Tech Mono', monospace; }
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+        
+        /* BACKGROUND WATERMARK */
+        .bg-watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80vw;
+            max-width: 600px;
+            opacity: 0.08; /* Slightly higher opacity for the detailed skull logo */
+            pointer-events: none;
+            z-index: 1;
+            /* Grayscale to ensure it matches the chrome look */
+            filter: grayscale(1) contrast(1.2); 
+        }
+
+        #neural-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; pointer-events: none;
+            /* Darker, oil-like gradient */
+            background: radial-gradient(circle at center, #18181b 0%, #000000 100%);
+        }
+
+        .tab-active {
+            /* Chrome/Steel Gradient */
+            background: linear-gradient(to bottom, rgba(212, 212, 216, 0.2), rgba(212, 212, 216, 0.05));
+            border-color: var(--primary) !important;
+            color: #fff !important;
+            box-shadow: 0 0 20px rgba(212, 212, 216, 0.15);
+            position: relative;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: var(--primary); }
+
+        /* SCANLINE ANIMATION - Adjusted for Steel Theme */
+        .card-scan {
+            position: absolute; inset: 0;
+            background: linear-gradient(to bottom, transparent 50%, rgba(255, 255, 255, 0.1) 50.5%, transparent 51%);
+            background-size: 100% 8px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .group:hover .card-scan { opacity: 1; animation: scanMove 3s linear infinite; }
+        @keyframes scanMove { from { background-position: 0 0; } to { background-position: 0 100%; } }
+
+        @media (max-width: 640px) {
+            .hero-title { font-size: 3.5rem; line-height: 1; }
+        }
+    </style>
+</head>
+<body class="bg-[#020202] text-white selection:bg-zinc-500 selection:text-white overflow-x-hidden font-tech">
+
+    <canvas id="neural-canvas"></canvas>
+    <img src="../assets/images/Logo-Mech.png" class="bg-watermark" alt="Watermark">
+
+    <nav class="fixed top-0 w-full z-50 bg-black/80 backdrop-blur-xl border-b border-zinc-500/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
+            <a href="../departments.html" class="flex items-center gap-2 sm:gap-4 group">
+                <div class="p-1.5 sm:p-2 border border-zinc-500/30 rounded group-hover:bg-zinc-500/10 transition">
+                    <i class="ph-bold ph-caret-left text-zinc-400 text-sm sm:text-base"></i>
+                </div>
+                <div>
+                    <span class="block font-orbitron font-bold tracking-widest text-[7px] sm:text-[9px] text-zinc-500/60 uppercase">Return to</span>
+                    <span class="font-orbitron font-bold tracking-widest text-[10px] sm:text-xs text-gray-400 group-hover:text-white transition uppercase">Sector Select</span>
+                </div>
+            </a>
+            
+            <div class="flex items-center gap-3 sm:gap-4">
+                <div class="text-right font-orbitron">
+                    <p class="text-[7px] sm:text-[9px] text-zinc-600 tracking-widest uppercase">Sector</p>
+                    <p class="text-[10px] sm:text-sm text-zinc-300 font-bold tracking-tighter">FRICTO // 03</p>
+                </div>
+                <div class="h-8 w-8 sm:h-10 sm:w-10 bg-zinc-900/50 border border-zinc-500/30 flex items-center justify-center rounded shadow-[0_0_15px_rgba(255,255,255,0.1)]">
+                    <img src="../assets/images/Logo-Mech.png" class="h-5 sm:h-6 w-auto opacity-90">
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="pt-32 sm:pt-40 pb-12 px-4 sm:px-6 relative z-10">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex flex-col items-center text-center">
+                
+                <div class="inline-flex items-center gap-2 sm:gap-3 bg-zinc-900/40 border border-zinc-500/30 px-4 sm:px-5 py-2 rounded-full mb-6 sm:mb-8 backdrop-blur-md">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-zinc-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-zinc-200"></span>
+                    </span>
+                    <p class="font-mono-tech text-zinc-300 text-[10px] sm:text-xs tracking-widest uppercase">
+                        System: <span id="typewriter"></span><span class="animate-pulse">_</span>
+                    </p>
+                </div>
+
+                <h1 class="hero-title text-5xl md:text-9xl font-black mb-6 font-orbitron tracking-tighter text-white uppercase leading-none">
+                    FRICTO <span class="text-transparent bg-clip-text bg-gradient-to-t from-zinc-700 via-zinc-400 to-white">WORKS</span>
+                </h1>
+
+                <div class="max-w-2xl mx-auto mb-8 sm:mb-12 px-4">
+                    <div class="relative group">
+                        <div class="absolute -inset-1 bg-zinc-500/20 blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
+                        
+                        <div class="relative flex items-center gap-4 bg-zinc-950/40 border border-zinc-500/40 p-4 sm:p-5 rounded-lg backdrop-blur-md">
+                            <div class="flex-shrink-0 w-10 h-10 border border-zinc-500/50 rounded flex items-center justify-center bg-zinc-500/10">
+                                <i class="ph-fill ph-wrench text-zinc-300 text-xl animate-pulse"></i>
+                            </div>
+                            
+                            <div class="text-left">
+                                <p class="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-zinc-400 mb-1">Status: Blueprint Dispatch</p>
+                                <p class="text-zinc-300 text-xs sm:text-sm leading-relaxed font-medium">
+                                    <Powering <span class="text-emerald-400 font-bold">Motion</span> with precision.  
+                                    <span class="text-emerald-400 font-bold">Design. Build. Dominate.</span>
+
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-2 p-1 bg-white/5 backdrop-blur-md border border-white/10 rounded-lg w-full sm:w-auto">
+                    <button class="filter-btn tab-active flex-1 sm:flex-none px-4 sm:px-8 py-2.5 sm:py-3 rounded-md font-orbitron text-[9px] sm:text-[11px] font-bold tracking-[0.1em] sm:tracking-[0.2em] transition-all uppercase" data-filter="all">ALL</button>
+                    <button class="filter-btn flex-1 sm:flex-none px-4 sm:px-8 py-2.5 sm:py-3 rounded-md font-orbitron text-[9px] sm:text-[11px] font-bold tracking-[0.1em] sm:tracking-[0.2em] text-zinc-500 hover:text-white transition-all uppercase" data-filter="technical">TECH</button>
+                    <button class="filter-btn flex-1 sm:flex-none px-4 sm:px-8 py-2.5 sm:py-3 rounded-md font-orbitron text-[9px] sm:text-[11px] font-bold tracking-[0.1em] sm:tracking-[0.2em] text-zinc-500 hover:text-white transition-all uppercase" data-filter="non-technical">NON_TECH</button>                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="pb-24 sm:pb-32 px-4 sm:px-6 relative z-10">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8" id="events-container">
+            </div>
+    </section>
+
+    <div id="event-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/95 backdrop-blur-md" id="modal-backdrop"></div>
+        
+        <div class="relative w-full max-w-4xl bg-[#080808] border border-zinc-500/50 rounded shadow-2xl overflow-hidden flex flex-col md:flex-row max-h-[90vh]">
+            
+            <div class="w-full md:w-1/3 bg-zinc-900/20 border-b md:border-b-0 md:border-r border-white/5 p-6 sm:p-8 flex flex-row md:flex-col items-center md:items-start gap-4 md:gap-0">
+                <div class="w-16 h-16 md:w-24 md:h-24 md:mb-6 p-3 border border-zinc-500/20 rounded-full bg-black/50 shrink-0">
+                    <img src="../assets/images/Logo-Mech.png" class="w-full h-full object-contain">
+                </div>
+                
+                <div class="flex-1 w-full">
+                    <div id="m-category" class="inline-block text-zinc-300 font-mono-tech text-[9px] sm:text-[10px] tracking-widest border border-zinc-500/30 px-3 py-1 rounded-full mb-4 sm:mb-6">CATEGORY</div>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-1 gap-4 w-full text-left">
+                        <div>
+                            <p class="text-[8px] sm:text-[10px] text-zinc-500 uppercase font-orbitron mb-0.5">Location</p>
+                            <p id="m-venue" class="text-xs sm:text-sm text-white font-bold">---</p>
+                        </div>
+                        <div>
+                            <p class="text-[8px] sm:text-[10px] text-zinc-500 uppercase font-orbitron mb-0.5">Formation</p>
+                            <p id="m-type" class="text-xs sm:text-sm text-white font-bold">---</p>
+                        </div>
+                        <div>
+                            <p class="text-[8px] sm:text-[10px] text-zinc-500 uppercase font-orbitron mb-0.5">Staff Coordinator</p>
+                            <p id="m-staffCoords" class="text-xs sm:text-sm text-white font-bold">---</p>
+                        </div>
+                        <div>
+                            <p class="text-[8px] sm:text-[10px] text-zinc-500 uppercase font-orbitron mb-0.5">Student Coordinator</p>
+                            <p id="m-studentsCoords" class="text-xs sm:text-sm text-white font-bold">---</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex-1 flex flex-col min-h-0">
+                <div class="p-6 sm:p-8 pb-4">
+                    <div class="flex justify-between items-start mb-2">
+                        <h2 id="m-title" class="text-2xl sm:text-4xl font-black font-orbitron text-white leading-tight uppercase">Event Title</h2>
+                        <button id="close-modal" class="p-2 text-zinc-500 hover:text-white transition">
+                            <i class="ph ph-x text-2xl"></i>
+                        </button>
+                    </div>
+                    <div class="h-1 w-16 sm:w-20 bg-zinc-600"></div>
+                </div>
+
+                <div class="flex-1 p-6 sm:p-8 pt-0 overflow-y-auto custom-scrollbar font-tech">
+                    <p id="m-desc" class="text-zinc-400 text-sm sm:text-base mb-6 sm:mb-8 leading-relaxed italic">Description...</p>
+                    <h4 class="font-orbitron text-zinc-500 text-[10px] sm:text-xs tracking-[0.3em] mb-4 uppercase">Operational Rules:</h4>
+                    <ul id="m-rules" class="space-y-3 sm:space-y-4 text-xs sm:text-sm text-zinc-300">
+                    </ul>
+                </div>
+
+                <div class="p-6 sm:p-8 bg-black border-t border-white/5">
+                    <a href="https://docs.google.com/forms/d/e/1FAIpQLSfHE2IGc93fvweGllsbtRXBr6ucEqAnVWeMl7aSPrGRPfdNEQ/viewform?usp=publish-editor" class="block w-full text-center py-3 sm:py-4 bg-zinc-200 hover:bg-white text-black font-black font-orbitron text-xs sm:text-sm tracking-[0.2em] transition-all transform active:scale-95 shadow-[0_0_15px_rgba(255,255,255,0.2)]">
+                        INITIATE PROTOCOL
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+/**
+ * HECURA OS ENGINE - CSE EXCLUSIVE 2026
+ * Core logic for event rendering, filtering, and modal injection.
+ */
+
+const eventDatabase = [
+
+  {
+    "id": "MECG-T01",
+    "name": "Paper Presentation",
+    "type": "Technical",
+    "category": "Presentation",
+    "venue": "Smart Room",
+    "formation": "Team (Max 2 Members)",
+    "staffCoords": "Dr. A. Veerakumar",
+    "studentCoords": "V. Thiru Kumaran - 9345671032",
+    "coord": "Mechanical Department",
+    "desc": "Paper Presentation provides a platform for students to present innovative ideas and research in Mechanical Engineering.",
+    "rules": [
+      "Paper must be related to Mechanical Engineering.",
+      "Maximum of 2 members per team.",
+      "Presentation time is 5–7 minutes (maximum 20 slides).",
+      "Only PPT format is allowed and must be submitted before the event.",
+      "Participants must bring their college ID card."
+    ]
+  },
+  {
+    "id": "MECG-T02",
+    "name": "CAD Modelling",
+    "type": "Technical",
+    "category": "Design",
+    "venue": "Mechanical CAD Lab",
+    "formation": "Individual / Max 2 Members",
+    "staffCoords": "Mr. M. Dhineswaran",
+    "studentCoords": "K. Kamaraj - 7695862428",
+    "coord": "Mechanical Department",
+    "desc": "CAD Modelling is a design-based event where participants create mechanical components or models using CAD software within a given time.",
+    "rules": [
+      "Individual participation or maximum 2 members per team as per organizers.",
+      "Models must be created using the specified CAD software only.",
+      "Time limit will be strictly followed.",
+      "Designs will be evaluated based on accuracy, creativity, and completeness.",
+      "Use of pre-made files or internet access is strictly prohibited."
+    ]
+  },
+  {
+    "id": "MECG-T03",
+    "name": "Technical Quiz",
+    "type": "Technical",
+    "category": "Quiz",
+    "venue": "Smart Room",
+    "formation": "Team (Max 2 Members)",
+    "staffCoords": "Mr. N. Sadanandham",
+    "studentCoords": "S. Srinivasan - 6379133323",
+    "coord": "Mechanical Department",
+    "desc": "Technical Quiz is a knowledge-based competition that tests participants’ understanding of core engineering and mechanical concepts.",
+    "rules": [
+      "Maximum of 2 participants per team.",
+      "Use of mobile phones or any external help is strictly prohibited.",
+      "Teams must answer within the allotted time."
+    ]
+  },
+  {
+    "id": "MECG-N01",
+    "name": "E-Football",
+    "type": "Non-Technical",
+    "category": "Gaming",
+    "venue": "Thermal Lab",
+    "formation": "Individual",
+    "staffCoords": "Dr. M. Sowrirajan",
+    "studentCoords": "M. Sahaya Alldarin - 6381938612",
+    "coord": "Mechanical Department",
+    "desc": "E-Football is a competitive gaming event where participants face off in digital football matches using the eFootball video game.",
+    "rules": [
+      "Use of external controllers or any unfair play is prohibited.",
+      "Only individual participation is allowed.",
+      "Matches will be played in knockout or league format as decided by the organizers."
+    ]
+  },
+  {
+    "id": "MECG-N02",
+    "name": "Arm Wrestling",
+    "type": "Non-Technical",
+    "category": "Sports",
+    "venue": "CIET Bike Parking",
+    "formation": "Individual",
+    "staffCoords": "Dr. L. Venkatesh",
+    "studentCoords": "S. Pandiya Rajan - 8778981516",
+    "coord": "Mechanical Department",
+    "desc": "Arm Wrestling is a strength-based competitive event where participants test their power, technique, and endurance in one-on-one matches.",
+    "rules": [
+      "Only individual participation is allowed.",
+      "Participants must strictly follow the referee’s instructions.",
+      "Any form of foul play or unsafe action will lead to disqualification."
+    ]
+  },
+  {
+    "id": "MECG-N03",
+    "name": "Weightlifting",
+    "type": "Non-Technical",
+    "category": "Sports",
+    "venue": "CIET Bike Parking",
+    "formation": "Individual",
+    "staffCoords": "Mr. J. Sundaresan",
+    "studentCoords": "S. Angu Boopathy - 8610373824",
+    "coord": "Mechanical Department",
+    "desc": "Weightlifting is a strength and endurance-based event where participants demonstrate power, control, and physical fitness.",
+    "rules": [
+      "Participants must compete in their respective weight categories.",
+      "All lifts must be performed under the supervision of the event referee.",
+      "Improper lifting techniques or unsafe behaviour will result in disqualification."
+    ]
+  },
+  {
+    "id": "MECG-N04",
+    "name": "Photography",
+    "type": "Non-Technical",
+    "category": "Creative",
+    "venue": "Smart Classroom",
+    "formation": "Individual",
+    "staffCoords": "Dr. V. Raj Kumar",
+    "studentCoords": "Muhammed Shebin CM - 8590397964",
+    "coord": "Mechanical Department",
+    "desc": "Photography is a creative event where participants capture moments based on a given theme using their photographic skills.",
+    "rules": [
+      "Photos must be captured within the campus during the event time.",
+      "Images must be original and not previously taken."
+    ]
+  }
+
+];
+
+document.addEventListener("DOMContentLoaded", () => {
+    const grid = document.getElementById('events-container');
+    const filters = document.querySelectorAll('.filter-btn');
+    const modal = document.getElementById('event-modal');
+    const modalContent = modal.querySelector('.relative.max-w-4xl');
+
+    // 1. RENDER ENGINE (Optimized for Mobile Performance)
+    function render(filter = 'all') {
+        if(!grid) return;
+        grid.innerHTML = "";
+        
+        const data = filter === 'all' 
+            ? eventDatabase 
+            : eventDatabase.filter(ev => ev.type.toLowerCase() === filter.toLowerCase());
+        
+        data.forEach((ev, i) => {
+            const card = document.createElement('div');
+            card.className = "group relative bg-white/5 border border-white/10 p-5 sm:p-6 hover:border-purple-500/50 transition-all duration-500 cursor-pointer overflow-hidden active:scale-[0.98]"; // Added active scale for touch feedback
+            
+card.innerHTML = `
+    <div class="card-scan"></div>
+    <div class="flex justify-between items-start mb-4 relative z-10">
+        <span class="font-mono-tech text-[9px] text-zinc-400 tracking-widest bg-zinc-500/10 border border-zinc-500/20 px-2 py-1">${ev.id}</span>
+        
+        <i class="ph ph-gear text-zinc-600 group-hover:text-white transition-colors duration-300 text-xl group-hover:animate-[spin_3s_linear_infinite]"></i>
+    </div>
+    
+    <h3 class="font-orbitron font-bold text-base sm:text-lg mb-2 text-zinc-300 group-hover:text-white relative z-10 uppercase tracking-tight transition-colors">${ev.name}</h3>
+    
+    <p class="text-[11px] sm:text-xs text-zinc-500 font-tech line-clamp-2 mb-6 relative z-10 group-hover:text-zinc-400 transition-colors">${ev.desc}</p>
+    
+    <div class="flex justify-between items-center text-[9px] sm:text-[10px] font-mono-tech uppercase relative z-10">
+        <span class="text-zinc-600 border-l border-zinc-500 pl-2 group-hover:text-zinc-400 transition-colors">${ev.category}</span>
+        <span class="text-zinc-400 group-hover:text-white font-bold transition-colors">INITIATE >></span>
+    </div>
+`;
+            
+            // Use touchend for faster mobile response, click as fallback
+            card.onclick = () => openModal(ev.id);
+            grid.appendChild(card);
+        });
+    }
+
+    // 2. MODAL LOGIC (With Mobile Scroll Lock)
+    function openModal(id) {
+        // Find the event
+        const ev = eventDatabase.find(e => e.id === id);
+        if(!ev) return;
+
+        // Populate Basic Info
+        document.getElementById('m-title').textContent = ev.name;
+        document.getElementById('m-desc').textContent = ev.desc;
+        document.getElementById('m-venue').textContent = ev.venue;
+        document.getElementById('m-category').textContent = ev.category;
+        document.getElementById('m-type').textContent = ev.formation || "Individual";
+
+        // --- NEW CODE: Populate Coordinators ---
+        // Uses "---" if no name is found in the database
+        document.getElementById('m-staffCoords').textContent = ev.staffCoords || "---"; 
+        document.getElementById('m-studentsCoords').textContent = ev.studentCoords || "---";
+        
+        // Populate Rules
+        const rulesList = document.getElementById('m-rules');
+        rulesList.innerHTML = ev.rules.map(r => `
+            <li class="flex items-start gap-3">
+                <span class="text-purple-500 mt-1">▶</span>
+                <span class="leading-relaxed">${r}</span>
+            </li>
+        `).join('');
+
+        // Show Modal
+        const modal = document.getElementById('event-modal');
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden'; // Lock background scroll
+    }
+
+    function closeModal() {
+        modal.classList.add('hidden');
+        document.body.style.overflow = ''; // Unlock background scroll
+    }
+
+    // Close on backdrop or X
+    document.getElementById('close-modal').onclick = closeModal;
+    document.getElementById('modal-backdrop').onclick = closeModal;
+
+    // 3. FILTER LOGIC
+    filters.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filters.forEach(b => b.classList.remove('tab-active', 'text-white'));
+            filters.forEach(b => b.classList.add('text-gray-500'));
+            
+            btn.classList.add('tab-active');
+            btn.classList.remove('text-gray-500');
+            btn.classList.add('text-white');
+            
+            render(btn.dataset.filter);
+        });
+    });
+
+    render();
+});
+    </script>
+    
+    <script>
+        // Mech-themed typewriter text
+        const typeElement = document.getElementById('typewriter');
+        const text = "HYDRAULICS_ACTIVE";
+        let i = 0;
+        function type() {
+            if (i < text.length) {
+                typeElement.innerHTML += text.charAt(i);
+                i++;
+                setTimeout(type, 150);
+            }
+        }
+        window.onload = type;
+    </script>
+</body>
+</html>

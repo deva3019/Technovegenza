@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECE - MILAGRO | Technovegenza '26</title>
+    <link rel="icon" type="image/png" href="main-logo.png">
+    <link rel="apple-touch-icon" href="assets/images/main-logo.png">    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+        /* Updated Primary Color to Indigo/Royal Blue */
+        :root { --primary: #6366f1; }
+        .font-mono-tech { font-family: 'Share Tech Mono', monospace; }
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+        
+        /* BACKGROUND WATERMARK - Responsive Width */
+        .bg-watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80vw;
+            max-width: 600px;
+            opacity: 0.05;
+            pointer-events: none;
+            z-index: 1;
+            filter: grayscale(1) brightness(2);
+        }
+
+        #neural-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; pointer-events: none;
+            background: radial-gradient(circle at center, #050510 0%, #020202 100%);
+        }
+
+        .tab-active {
+            background: linear-gradient(to bottom, rgba(99, 102, 241, 0.2), rgba(99, 102, 241, 0.05));
+            border-color: var(--primary) !important;
+            color: #fff !important;
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
+            position: relative;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: var(--primary); }
+
+        /* SCANLINE ANIMATION */
+        .card-scan {
+            position: absolute; inset: 0;
+            background: linear-gradient(to bottom, transparent 50%, rgba(99, 102, 241, 0.05) 50.5%, transparent 51%);
+            background-size: 100% 8px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .group:hover .card-scan { opacity: 1; animation: scanMove 3s linear infinite; }
+        @keyframes scanMove { from { background-position: 0 0; } to { background-position: 0 100%; } }
+
+        /* Mobile Header Fix */
+        @media (max-width: 640px) {
+            .hero-title { font-size: 3.5rem; line-height: 1; }
+        }
+    </style>
+</head>
+<body class="bg-[#020202] text-white selection:bg-indigo-500 selection:text-white overflow-x-hidden font-tech">
+
+    <canvas id="neural-canvas"></canvas>
+    <img src="../assets/images/Logo-ECE.png" class="bg-watermark" alt="Watermark">
+
+    <nav class="fixed top-0 w-full z-50 bg-black/80 backdrop-blur-xl border-b border-indigo-500/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
+            <a href="../departments.html" class="flex items-center gap-2 sm:gap-4 group">
+                <div class="p-1.5 sm:p-2 border border-indigo-500/30 rounded group-hover:bg-indigo-500/10 transition">
+                    <i class="ph-bold ph-caret-left text-indigo-400 text-sm sm:text-base"></i>
+                </div>
+                <div>
+                    <span class="block font-orbitron font-bold tracking-widest text-[7px] sm:text-[9px] text-indigo-500/60 uppercase">Return to</span>
+                    <span class="font-orbitron font-bold tracking-widest text-[10px] sm:text-xs text-gray-300 group-hover:text-white transition uppercase">Sector Select</span>
+                </div>
+            </a>
+            
+            <div class="flex items-center gap-3 sm:gap-4">
+                <div class="text-right font-orbitron">
+                    <p class="text-[7px] sm:text-[9px] text-gray-500 tracking-widest uppercase">Sector</p>
+                    <p class="text-[10px] sm:text-sm text-indigo-400 font-bold tracking-tighter">MILAGRO // 02</p>
+                </div>
+                <div class="h-8 w-8 sm:h-10 sm:w-10 bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center rounded shadow-[0_0_15px_rgba(99,102,241,0.2)]">
+                    <img src="../assets/images/Logo-ECE.png" class="h-5 sm:h-6 w-auto">
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="pt-32 sm:pt-40 pb-12 px-4 sm:px-6 relative z-10">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex flex-col items-center text-center">
+                <div class="inline-flex items-center gap-2 sm:gap-3 bg-indigo-950/20 border border-indigo-500/30 px-4 sm:px-5 py-2 rounded-full mb-6 sm:mb-8 backdrop-blur-md">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
+                    </span>
+                    <p class="font-mono-tech text-indigo-400 text-[10px] sm:text-xs tracking-widest uppercase">
+                        System: <span id="typewriter"></span><span class="animate-pulse">_</span>
+                    </p>
+                </div>
+
+                <h1 class="hero-title text-5xl md:text-9xl font-black mb-6 font-orbitron tracking-tighter text-white uppercase leading-none">
+                    MILAGRO <span class="text-transparent bg-clip-text bg-gradient-to-t from-indigo-800 to-indigo-400">PROTOCOL</span>
+                </h1>
+
+                <div class="max-w-2xl mx-auto mb-8 sm:mb-12 px-4">
+                    <div class="relative group">
+                        <div class="absolute -inset-1 bg-indigo-500/20 blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
+                        
+                        <div class="relative flex items-center gap-4 bg-indigo-950/20 border border-indigo-500/40 p-4 sm:p-5 rounded-lg backdrop-blur-md">
+                            <div class="flex-shrink-0 w-10 h-10 border border-indigo-500/50 rounded flex items-center justify-center bg-indigo-500/10">
+                                <i class="ph-fill ph-circuitry text-indigo-400 text-xl animate-pulse"></i>
+                            </div>
+                            
+                            <div class="text-left">
+                                <p class="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-indigo-400 mb-1">Status: Frequency Tuned</p>
+                                <p class="text-gray-200 text-xs sm:text-sm leading-relaxed font-medium">
+                                    Where <span class="text-emerald-400 font-bold">signals</span> become systems.  
+                                    Engineering the <span class="text-emerald-400 font-bold">unseen connections.</span>
+
+                                    
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-2 p-1 bg-white/5 backdrop-blur-md border border-white/10 rounded-lg w-full sm:w-auto">
+                    <button class="filter-btn tab-active flex-1 sm:flex-none px-4 sm:px-8 py-2.5 sm:py-3 rounded-md font-orbitron text-[9px] sm:text-[11px] font-bold tracking-[0.1em] sm:tracking-[0.2em] transition-all uppercase" data-filter="all">ALL</button>
+                    <button class="filter-btn flex-1 sm:flex-none px-4 sm:px-8 py-2.5 sm:py-3 rounded-md font-orbitron text-[9px] sm:text-[11px] font-bold tracking-[0.1em] sm:tracking-[0.2em] text-gray-500 hover:text-white transition-all uppercase" data-filter="technical">TECH</button>
+                    <button class="filter-btn flex-1 sm:flex-none px-4 sm:px-8 py-2.5 sm:py-3 rounded-md font-orbitron text-[9px] sm:text-[11px] font-bold tracking-[0.1em] sm:tracking-[0.2em] text-gray-500 hover:text-white transition-all uppercase" data-filter="non-technical">NON_TECH</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="pb-24 sm:pb-32 px-4 sm:px-6 relative z-10">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8" id="events-container">
+            </div>
+    </section>
+
+    <div id="event-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/95 backdrop-blur-md" id="modal-backdrop"></div>
+        
+        <div class="relative w-full max-w-4xl bg-[#080808] border border-indigo-500/50 rounded shadow-2xl overflow-hidden flex flex-col md:flex-row max-h-[90vh]">
+            
+            <div class="w-full md:w-1/3 bg-indigo-950/10 border-b md:border-b-0 md:border-r border-white/5 p-6 sm:p-8 flex flex-row md:flex-col items-center md:items-start gap-4 md:gap-0">
+                <div class="w-16 h-16 md:w-24 md:h-24 md:mb-6 p-3 border border-indigo-500/20 rounded-full bg-black/50 shrink-0">
+                    <img src="../assets/images/Logo-ECE.png" class="w-full h-full object-contain">
+                </div>
+                
+                <div class="flex-1 w-full">
+                    <div id="m-category" class="inline-block text-indigo-500 font-mono-tech text-[9px] sm:text-[10px] tracking-widest border border-indigo-500/30 px-3 py-1 rounded-full mb-4 sm:mb-6">CATEGORY</div>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-1 gap-4 w-full text-left">
+                        <div>
+                            <p class="text-[8px] sm:text-[10px] text-gray-500 uppercase font-orbitron mb-0.5">Location</p>
+                            <p id="m-venue" class="text-xs sm:text-sm text-white font-bold">---</p>
+                        </div>
+                        <div>
+                            <p class="text-[8px] sm:text-[10px] text-gray-500 uppercase font-orbitron mb-0.5">Formation</p>
+                            <p id="m-type" class="text-xs sm:text-sm text-white font-bold">---</p>
+                        </div>
+                        <div>
+                            <p class="text-[8px] sm:text-[10px] text-gray-500 uppercase font-orbitron mb-0.5">Staff Coordinator</p>
+                            <p id="m-staffCoords" class="text-xs sm:text-sm text-white font-bold">---</p>
+                        </div>
+                        <div>
+                            <p class="text-[8px] sm:text-[10px] text-gray-500 uppercase font-orbitron mb-0.5">Student Coordinator</p>
+                            <p id="m-studentsCoords" class="text-xs sm:text-sm text-white font-bold">---</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex-1 flex flex-col min-h-0">
+                <div class="p-6 sm:p-8 pb-4">
+                    <div class="flex justify-between items-start mb-2">
+                        <h2 id="m-title" class="text-2xl sm:text-4xl font-black font-orbitron text-white leading-tight uppercase">Event Title</h2>
+                        <button id="close-modal" class="p-2 text-gray-500 hover:text-white transition">
+                            <i class="ph ph-x text-2xl"></i>
+                        </button>
+                    </div>
+                    <div class="h-1 w-16 sm:w-20 bg-indigo-600"></div>
+                </div>
+
+                <div class="flex-1 p-6 sm:p-8 pt-0 overflow-y-auto custom-scrollbar font-tech">
+                    <p id="m-desc" class="text-gray-400 text-sm sm:text-base mb-6 sm:mb-8 leading-relaxed italic">Description...</p>
+                    <h4 class="font-orbitron text-indigo-400 text-[10px] sm:text-xs tracking-[0.3em] mb-4 uppercase">Operational Rules:</h4>
+                    <ul id="m-rules" class="space-y-3 sm:space-y-4 text-xs sm:text-sm text-gray-300">
+                    </ul>
+                </div>
+
+                <div class="p-6 sm:p-8 bg-black border-t border-white/5">
+                    <a href="https://forms.gle/7qjSRyDxCUHQ9jyx7" class="block w-full text-center py-3 sm:py-4 bg-indigo-600 hover:bg-indigo-500 text-white font-black font-orbitron text-xs sm:text-sm tracking-[0.2em] transition-all transform active:scale-95">
+                        AUTHORIZE REGISTRATION
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+<script>
+/**
+ * HECURA OS ENGINE - CSE EXCLUSIVE 2026
+ * Core logic for event rendering, filtering, and modal injection.
+ */
+
+const eventDatabase = [
+
+  {
+    "id": "ECEG-T01",
+    "name": "Paper Presentation",
+    "type": "Technical",
+    "category": "Presentation",
+    "venue": "A-303",
+    "formation": "Team (2–4 Members)",
+    "staffCoords": "Mr. K. Yogeshvaran",
+    "studentCoords": "A. Paul Mervin - 8124400360",
+    "coord": "ECE Department",
+    "desc": "Paper Presentation provides a platform for students to showcase innovative ideas, findings, and research in ECE domains such as VLSI, Communication Systems, Embedded Systems, IoT, Signal & Image Processing, Antennas, Microwave Engineering, Robotics, and Computer Automation.",
+    "rules": [
+      "Teams can have 2 to 4 members.",
+      "Presentation time is 5 to 7 minutes.",
+      "PPT must contain a minimum of 10 slides and a maximum of 20 slides.",
+      "All participants will receive certificates.",
+      "First, Second, and Third prizes will be awarded based on jury evaluation."
+    ]
+  },
+  {
+    "id": "ECEG-T02",
+    "name": "Circuit Debugging",
+    "type": "Technical",
+    "category": "Problem Solving",
+    "venue": "E-307",
+    "formation": "Team (2 Members)",
+    "staffCoords": "Ms. R. R. Yuganandhine",
+    "studentCoords": "Arun V - 6380158920",
+    "coord": "ECE Department",
+    "desc": "Circuit Debugging tests participants’ ability to analyze and correct errors in electronic circuits efficiently within a limited time.",
+    "rules": [
+      "Each team must consist of 2 members.",
+      "Teams will be given a fixed time to debug the circuit.",
+      "Efficiency and correctness of the debugging approach will be evaluated.",
+      "First, Second, and Third prizes will be awarded based on jury evaluation."
+    ]
+  },
+  {
+    "id": "ECEG-T03",
+    "name": "Technical Quiz",
+    "type": "Technical",
+    "category": "Quiz",
+    "venue": "A-304",
+    "formation": "Team (2 Members)",
+    "staffCoords": "Ms. N. Kavithamani",
+    "studentCoords": "K. Sivatrisha - 9003641966",
+    "coord": "ECE Department",
+    "desc": "Technical Quiz evaluates participants’ basic and advanced technical knowledge in Electronics and Communication Engineering.",
+    "rules": [
+      "Each team must consist of 2 members.",
+      "The quiz will contain 10 technical questions.",
+      "Total time duration is 20 minutes.",
+      "Mobile phones must be submitted before the event.",
+      "First, Second, and Third prizes will be awarded based on jury evaluation."
+    ]
+  },
+  {
+    "id": "ECEG-T04",
+    "name": "Component Identification",
+    "type": "Technical",
+    "category": "Electronics Fundamentals",
+    "venue": "E-302",
+    "formation": "Individual",
+    "staffCoords": "Ms. A. Alice Shalini",
+    "studentCoords": "V. Rohith - 8220621871",
+    "coord": "ECE Department",
+    "desc": "Component Identification tests participants’ knowledge of electronic components through visual recognition, symbols, functions, and applications.",
+    "rules": [
+      "This is an individual event.",
+      "Participants must identify component name and function/application.",
+      "Time limit will be specified for each round.",
+      "No external help such as mobiles or internet is allowed.",
+      "Components once passed cannot be revisited.",
+      "Any malpractice leads to immediate disqualification.",
+      "Judges’ decision is final."
+    ]
+  },
+  {
+    "id": "ECEG-N01",
+    "name": "Twister",
+    "type": "Non-Technical",
+    "category": "Fun Game",
+    "venue": "E-307",
+    "formation": "Individual",
+    "staffCoords": "Ms. R. R. Yuganandhine",
+    "studentCoords": "N. Divya Prabha - 9344193948",
+    "coord": "ECE Department",
+    "desc": "Twister is a fun coordination-based challenge that tests participants’ logical thinking, presence of mind, and physical balance.",
+    "rules": [
+      "Hands and foot prints will be placed in a shuffled order.",
+      "Participants must place hands and feet correctly as per the pattern.",
+      "Each participant must complete the task within the given time.",
+      "Once placed incorrectly, no changes are allowed.",
+      "Correct completion results in winning the round."
+    ]
+  },
+  {
+    "id": "ECEG-N02",
+    "name": "Rhythmic Riddles",
+    "type": "Non-Technical",
+    "category": "Fun & Logic",
+    "venue": "E-309",
+    "formation": "Team (2 Members)",
+    "staffCoords": "Mr. J. Balaji",
+    "studentCoords": "S. Gobika - 8870477411",
+    "coord": "ECE Department",
+    "desc": "Rhythmic Riddles combines music, listening skills, and logic where participants decode whispered sentences under audio distractions.",
+    "rules": [
+      "The first member receives a sentence from the host.",
+      "Other members wear headphones with loud music.",
+      "The sentence must be whispered and passed along without gestures.",
+      "The final member must say the sentence aloud.",
+      "Accuracy determines the winner."
+    ]
+  },
+  {
+    "id": "ECEG-N03",
+    "name": "IPL Auction",
+    "type": "Non-Technical",
+    "category": "Strategy Game",
+    "venue": "A-303",
+    "formation": "Team (2 Members)",
+    "staffCoords": "Mr. S. Dinesh Kumar",
+    "studentCoords": "Ari M - 9344521245",
+    "coord": "ECE Department",
+    "desc": "IPL Auction is a strategic simulation game where teams bid for players using a virtual budget to build a balanced Playing XI.",
+    "rules": [
+      "Each team must consist of exactly 2 members.",
+      "Each team receives a virtual purse of ₹10 Lakhs.",
+      "Teams must submit their Playing XI before the auction.",
+      "Bidding is allowed only for players in the selected XI.",
+      "The team purchasing the maximum players from their XI wins.",
+      "In case of tie, higher remaining purse decides the rank.",
+      "Coordinators’ decision is final."
+    ]
+  }
+    
+];
+
+document.addEventListener("DOMContentLoaded", () => {
+    const grid = document.getElementById('events-container');
+    const filters = document.querySelectorAll('.filter-btn');
+    const modal = document.getElementById('event-modal');
+    const modalContent = modal.querySelector('.relative.max-w-4xl');
+
+    // 1. RENDER ENGINE (Optimized for Mobile Performance)
+    function render(filter = 'all') {
+        if(!grid) return;
+        grid.innerHTML = "";
+        
+        const data = filter === 'all' 
+            ? eventDatabase 
+            : eventDatabase.filter(ev => ev.type.toLowerCase() === filter.toLowerCase());
+        
+        data.forEach((ev, i) => {
+            const card = document.createElement('div');
+            card.className = "group relative bg-white/5 border border-white/10 p-5 sm:p-6 hover:border-purple-500/50 transition-all duration-500 cursor-pointer overflow-hidden active:scale-[0.98]"; // Added active scale for touch feedback
+            
+card.innerHTML = `
+    <div class="card-scan"></div>
+    <div class="flex justify-between items-start mb-4 relative z-10">
+        <span class="font-mono-tech text-[9px] text-indigo-500 tracking-widest bg-indigo-500/10 border border-indigo-500/20 px-2 py-1">${ev.id}</span>
+        <i class="ph ph-cpu text-indigo-500/30 group-hover:text-indigo-500 transition-colors text-xl"></i>
+    </div>
+    <h3 class="font-orbitron font-bold text-base sm:text-lg mb-2 text-gray-200 group-hover:text-white relative z-10 uppercase tracking-tight">${ev.name}</h3>
+    <p class="text-[11px] sm:text-xs text-gray-500 font-tech line-clamp-2 mb-6 relative z-10">${ev.desc}</p>
+    <div class="flex justify-between items-center text-[9px] sm:text-[10px] font-mono-tech uppercase relative z-10">
+        <span class="text-gray-600 border-l border-indigo-500 pl-2">${ev.category}</span>
+        <span class="text-indigo-500 font-bold">VIEW_DATA >></span>
+    </div>
+`;
+            
+            // Use touchend for faster mobile response, click as fallback
+            card.onclick = () => openModal(ev.id);
+            grid.appendChild(card);
+        });
+    }
+
+    // 2. MODAL LOGIC (With Mobile Scroll Lock)
+    function openModal(id) {
+        // Find the event
+        const ev = eventDatabase.find(e => e.id === id);
+        if(!ev) return;
+
+        // Populate Basic Info
+        document.getElementById('m-title').textContent = ev.name;
+        document.getElementById('m-desc').textContent = ev.desc;
+        document.getElementById('m-venue').textContent = ev.venue;
+        document.getElementById('m-category').textContent = ev.category;
+        document.getElementById('m-type').textContent = ev.formation || "Individual";
+
+        // --- NEW CODE: Populate Coordinators ---
+        // Uses "---" if no name is found in the database
+        document.getElementById('m-staffCoords').textContent = ev.staffCoords || "---"; 
+        document.getElementById('m-studentsCoords').textContent = ev.studentCoords || "---";
+        
+        // Populate Rules
+        const rulesList = document.getElementById('m-rules');
+        rulesList.innerHTML = ev.rules.map(r => `
+            <li class="flex items-start gap-3">
+                <span class="text-purple-500 mt-1">▶</span>
+                <span class="leading-relaxed">${r}</span>
+            </li>
+        `).join('');
+
+        // Show Modal
+        const modal = document.getElementById('event-modal');
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden'; // Lock background scroll
+    }
+
+    function closeModal() {
+        modal.classList.add('hidden');
+        document.body.style.overflow = ''; // Unlock background scroll
+    }
+
+    // Close on backdrop or X
+    document.getElementById('close-modal').onclick = closeModal;
+    document.getElementById('modal-backdrop').onclick = closeModal;
+
+    // 3. FILTER LOGIC
+    filters.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filters.forEach(b => b.classList.remove('tab-active', 'text-white'));
+            filters.forEach(b => b.classList.add('text-gray-500'));
+            
+            btn.classList.add('tab-active');
+            btn.classList.remove('text-gray-500');
+            btn.classList.add('text-white');
+            
+            render(btn.dataset.filter);
+        });
+    });
+
+    render();
+});
+    </script>
+        <script>
+        // Simple typewriter for the system status
+        const typeElement = document.getElementById('typewriter');
+        const text = "SIGNAL_LOCKED";
+        let i = 0;
+        function type() {
+            if (i < text.length) {
+                typeElement.innerHTML += text.charAt(i);
+                i++;
+                setTimeout(type, 150);
+            }
+        }
+        window.onload = type;
+</script>
+</body>
+</html>

@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIDS - INSIGHTOPIA | Technovegenza '26</title>
+    <link rel="icon" type="image/png" href="main-logo.png">
+    <link rel="apple-touch-icon" href="assets/images/main-logo.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+        /* THEME: Electric Cyan & Silver */
+        :root { --primary: #06b6d4; } /* Cyan-500 */
+        .font-mono-tech { font-family: 'Share Tech Mono', monospace; }
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+        
+        /* BACKGROUND WATERMARK */
+        .bg-watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80vw;
+            max-width: 600px;
+            opacity: 0.04;
+            pointer-events: none;
+            z-index: 1;
+            /* Grayscale but high contrast for the silver logo */
+            filter: grayscale(1) brightness(1.5) contrast(1.2);
+        }
+
+        #neural-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; pointer-events: none;
+            /* Deep Teal/Black Gradient */
+            background: radial-gradient(circle at center, #040909 0%, #000000 100%);
+        }
+
+        .tab-active {
+            background: linear-gradient(to bottom, rgba(6, 182, 212, 0.2), rgba(6, 182, 212, 0.05));
+            border-color: var(--primary) !important;
+            color: #fff !important;
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.3);
+            text-shadow: 0 0 5px rgba(6, 182, 212, 0.8);
+            position: relative;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: var(--primary); }
+
+        /* DATA STREAM SCANLINE ANIMATION */
+        .card-scan {
+            position: absolute; inset: 0;
+            background: linear-gradient(to bottom, transparent 50%, rgba(34, 211, 238, 0.1) 50.5%, transparent 51%);
+            background-size: 100% 4px; /* Tighter scanlines for data feel */
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .group:hover .card-scan { opacity: 1; animation: scanMove 1.5s linear infinite; }
+        @keyframes scanMove { from { background-position: 0 0; } to { background-position: 0 100%; } }
+
+        @media (max-width: 640px) {
+            .hero-title { font-size: 3rem; line-height: 1; }
+        }
+    </style>
+</head>
+<body class="bg-black text-white selection:bg-cyan-500 selection:text-black overflow-x-hidden font-tech">
+
+    <canvas id="neural-canvas"></canvas>
+    <img src="Logo-AIDS.png" class="bg-watermark" alt="Insightopia Watermark">
+
+    <nav class="fixed top-0 w-full z-50 bg-black/80 backdrop-blur-xl border-b border-cyan-500/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
+            <a href="../departments.html" class="flex items-center gap-2 sm:gap-4 group">
+                <div class="p-1.5 sm:p-2 border border-cyan-500/30 rounded group-hover:bg-cyan-500/10 transition">
+                    <i class="ph-bold ph-caret-left text-cyan-400 text-sm sm:text-base"></i>
+                </div>
+                <div>
+                    <span class="block font-orbitron font-bold tracking-widest text-[7px] sm:text-[9px] text-cyan-500/60 uppercase">Return to</span>
+                    <span class="font-orbitron font-bold tracking-widest text-[10px] sm:text-xs text-slate-300 group-hover:text-white transition uppercase">Sector Select</span>
+                </div>
+            </a>
+            
+            <div class="flex items-center gap-3 sm:gap-4">
+                <div class="text-right font-orbitron">
+                    <p class="text-[7px] sm:text-[9px] text-slate-500 tracking-widest uppercase">Sector</p>
+                    <p class="text-[10px] sm:text-sm text-cyan-400 font-bold tracking-tighter">INSIGHTOPIA // 05</p>
+                </div>
+                <div class="h-8 w-8 sm:h-10 sm:w-10 bg-cyan-900/10 border border-cyan-500/30 flex items-center justify-center rounded shadow-[0_0_15px_rgba(34,211,238,0.2)]">
+                    <img src="Logo-AIDS.png" class="h-5 sm:h-6 w-auto">
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="pt-32 sm:pt-40 pb-12 px-4 sm:px-6 relative z-10">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex flex-col items-center text-center">
+                
+                <div class="inline-flex items-center gap-2 sm:gap-3 bg-cyan-950/20 border border-cyan-500/30 px-4 sm:px-5 py-2 rounded-full mb-6 sm:mb-8 backdrop-blur-md">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-cyan-500"></span>
+                    </span>
+                    <p class="font-mono-tech text-cyan-400 text-[10px] sm:text-xs tracking-widest uppercase">
+                        AI_Core: <span id="typewriter"></span><span class="animate-pulse">_</span>
+                    </p>
+                </div>
+
+                <h1 class="hero-title text-5xl md:text-9xl font-black mb-6 font-orbitron tracking-tighter text-white uppercase leading-none">
+                    INSIGHT<span class="text-transparent bg-clip-text bg-gradient-to-t from-cyan-700 to-cyan-300">OPIA</span>
+                </h1>
+
+                <div class="max-w-2xl mx-auto mb-8 sm:mb-12 px-4">
+                    <div class="relative group">
+                        <div class="absolute -inset-1 bg-cyan-500/20 blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
+                        
+                        <div class="relative flex items-center gap-4 bg-slate-900/40 border border-cyan-500/40 p-4 sm:p-5 rounded-lg backdrop-blur-md">
+                            <div class="flex-shrink-0 w-10 h-10 border border-cyan-500/50 rounded flex items-center justify-center bg-cyan-500/10">
+                                <i class="ph-fill ph-brain text-cyan-400 text-xl animate-pulse"></i>
+                            </div>
+                            
+                            <div class="text-left">
+                                <p class="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-cyan-400 mb-1">Status: Neural Link Established</p>
+                                <p class="text-slate-300 text-xs sm:text-sm leading-relaxed font-medium">
+                                Turning <span class="text-emerald-400 font-bold">data into decisions.</span>  
+                                We engineer <span class="text-emerald-400 font-bold">intelligence.</span>
+
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-2 p-1 bg-white/5 backdrop-blur-md border border-white/10 rounded-lg w-full sm:w-auto">
+                    <button class="filter-btn tab-active flex-1 sm:flex-none px-4 sm:px-8 py-2.5 sm:py-3 rounded-md font-orbitron text-[9px] sm:text-[11px] font-bold tracking-[0.1em] sm:tracking-[0.2em] transition-all uppercase" data-filter="all">ALL</button>
+                    <button class="filter-btn flex-1 sm:flex-none px-4 sm:px-8 py-2.5 sm:py-3 rounded-md font-orbitron text-[9px] sm:text-[11px] font-bold tracking-[0.1em] sm:tracking-[0.2em] text-slate-500 hover:text-white transition-all uppercase" data-filter="technical">TECH</button>
+                    <button class="filter-btn flex-1 sm:flex-none px-4 sm:px-8 py-2.5 sm:py-3 rounded-md font-orbitron text-[9px] sm:text-[11px] font-bold tracking-[0.1em] sm:tracking-[0.2em] text-slate-500 hover:text-white transition-all uppercase" data-filter="non-technical">NON_TECH</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="pb-24 sm:pb-32 px-4 sm:px-6 relative z-10">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8" id="events-container">
+            </div>
+    </section>
+
+    <div id="event-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/95 backdrop-blur-md" id="modal-backdrop"></div>
+        
+        <div class="relative w-full max-w-4xl bg-[#050a0a] border border-cyan-500/50 rounded shadow-[0_0_50px_rgba(6,182,212,0.15)] overflow-hidden flex flex-col md:flex-row max-h-[90vh]">
+            
+            <div class="w-full md:w-1/3 bg-cyan-950/10 border-b md:border-b-0 md:border-r border-cyan-500/20 p-6 sm:p-8 flex flex-row md:flex-col items-center md:items-start gap-4 md:gap-0">
+                <div class="w-16 h-16 md:w-24 md:h-24 md:mb-6 p-3 border border-cyan-500/20 rounded-full bg-black/50 shrink-0 shadow-[0_0_15px_rgba(6,182,212,0.1)]">
+                    <img src="Logo-AIDS.png" class="w-full h-full object-contain">
+                </div>
+                
+                <div class="flex-1 w-full">
+                    <div id="m-category" class="inline-block text-cyan-400 font-mono-tech text-[9px] sm:text-[10px] tracking-widest border border-cyan-500/30 px-3 py-1 rounded-full mb-4 sm:mb-6 shadow-[0_0_10px_rgba(6,182,212,0.1)]">CATEGORY</div>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-1 gap-4 w-full text-left">
+                        <div>
+                            <p class="text-[8px] sm:text-[10px] text-slate-500 uppercase font-orbitron mb-0.5">Location</p>
+                            <p id="m-venue" class="text-xs sm:text-sm text-white font-bold">---</p>
+                        </div>
+                        <div>
+                            <p class="text-[8px] sm:text-[10px] text-slate-500 uppercase font-orbitron mb-0.5">Formation</p>
+                            <p id="m-type" class="text-xs sm:text-sm text-white font-bold">---</p>
+                        </div>
+                        <div>
+                            <p class="text-[8px] sm:text-[10px] text-slate-500 uppercase font-orbitron mb-0.5">Staff Coordinator</p>
+                            <p id="m-staffCoords" class="text-xs sm:text-sm text-white font-bold">---</p>
+                        </div>
+                        <div>
+                            <p class="text-[8px] sm:text-[10px] text-slate-500 uppercase font-orbitron mb-0.5">Student Coordinator</p>
+                            <p id="m-studentsCoords" class="text-xs sm:text-sm text-white font-bold">---</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex-1 flex flex-col min-h-0">
+                <div class="p-6 sm:p-8 pb-4">
+                    <div class="flex justify-between items-start mb-2">
+                        <h2 id="m-title" class="text-2xl sm:text-4xl font-black font-orbitron text-white leading-tight uppercase">Event Title</h2>
+                        <button id="close-modal" class="p-2 text-slate-500 hover:text-cyan-400 transition">
+                            <i class="ph ph-x text-2xl"></i>
+                        </button>
+                    </div>
+                    <div class="h-1 w-16 sm:w-20 bg-cyan-500 shadow-[0_0_10px_rgba(6,182,212,0.5)]"></div>
+                </div>
+
+                <div class="flex-1 p-6 sm:p-8 pt-0 overflow-y-auto custom-scrollbar font-tech">
+                    <p id="m-desc" class="text-slate-400 text-sm sm:text-base mb-6 sm:mb-8 leading-relaxed">Description...</p>
+                    <h4 class="font-orbitron text-cyan-500 text-[10px] sm:text-xs tracking-[0.3em] mb-4 uppercase">Protocol / Rules:</h4>
+                    <ul id="m-rules" class="space-y-3 sm:space-y-4 text-xs sm:text-sm text-slate-300">
+                    </ul>
+                </div>
+
+                <div class="p-6 sm:p-8 bg-black border-t border-cyan-500/20">
+                    <a href="https://docs.google.com/forms/d/e/1FAIpQLSfTmpvMAf1McRT6ReA1daiC_tLb51IP_eo4Lfu5cp8-Y32oFQ/viewform" class="block w-full text-center py-3 sm:py-4 bg-cyan-600 hover:bg-cyan-500 text-black font-black font-orbitron text-xs sm:text-sm tracking-[0.2em] transition-all transform active:scale-95 shadow-[0_0_20px_rgba(6,182,212,0.3)]">
+                        INITIATE REGISTRATION
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+<script>
+/**
+ * HECURA OS ENGINE - CSE EXCLUSIVE 2026
+ * Core logic for event rendering, filtering, and modal injection.
+ */
+
+const eventDatabase = [
+
+  {
+    id: "HCR-AI-T01",
+    name: "TechFlix AI",
+    type: "technical",
+    category: "AI & Media",
+    venue: "D-Block",
+    formation: "Team (Max 4)",
+    staffCoords: [
+      "Ms. S. Geeviga - 7339643813"
+    ],
+    studentCoords: [
+      "Yogesh R - 8056590423",
+      "Viswesvaran K - 9443722522",
+      "Priyanka S - 8428887555",
+      "Rajlin Stephy J - 9042711803"
+    ],
+    desc: "TechFlix AI is an AI-generated short video contest that celebrates creativity, storytelling, and technical skills using artificial intelligence.",
+    instructions: [
+      "Video must be prepared in advance.",
+      "Duration must be 2–3 minutes.",
+      "Language must be Tamil only.",
+      "Theme is open and must showcase creativity and innovation using AI.",
+      "Each team must bring a laptop with internet access."
+    ],
+    rules: [
+      "Maximum four members per team.",
+      "All participants must be present on time.",
+      "Offensive or inappropriate content will lead to disqualification."
+    ]
+  },
+
+  {
+    id: "HCR-AI-T02",
+    name: "BrainBrawls",
+    type: "technical",
+    category: "AI / ML",
+    venue: "D-Block",
+    formation: "Team",
+    staffCoords: [
+      "Mr. S. Chandra Mohan - 9042055385",
+      "Ms. K. Ansha - 8870711583"
+    ],
+    studentCoords: [
+      "Siva Kumar S - 7810071639",
+      "Prasandh S - 8122992595",
+      "Vijayadharshini S - 9344024603",
+      "Jovina Rezin Infant A - 9042408247"
+    ],
+    desc: "BrainBrawls challenges teams to build unique AI/ML solutions using the same dataset, focusing on creativity and real-world applicability.",
+    instructions: [
+      "Common dataset will be provided.",
+      "Teams have 45–60 minutes to build a solution.",
+      "Teams must present their solution to judges."
+    ],
+    rules: [
+      "Each team must build a prediction model.",
+      "Additionally, complete one: Dashboard, Visualization, or Analysis.",
+      "Laptop with internet is mandatory.",
+      "All participants must report on time."
+    ]
+  },
+
+  {
+    id: "HCR-AI-T03",
+    name: "BugBusters",
+    type: "technical",
+    category: "Debugging",
+    venue: "D-Block",
+    formation: "Team (2 Members)",
+    staffCoords: [
+      "Ms. R. Dhanya Shetty - 6380650856"
+    ],
+    studentCoords: [
+      "Maruthi Vasan K - 8778936806",
+      "Revanth M - 6382063658",
+      "Vishnupriya V - 9345484038",
+      "Poovarasi P - 6383652225"
+    ],
+    desc: "BugBusters tests participants' debugging and analytical skills by identifying and fixing errors in buggy programs.",
+    instructions: [
+      "Round 1: Basic (15 mins)",
+      "Round 2: Advanced (30 mins)",
+      "Languages: C and Python"
+    ],
+    rules: [
+      "Each team must consist of two members.",
+      "Mobile phones and external help are prohibited.",
+      "Final corrected code must be submitted on time."
+    ]
+  },
+
+  {
+    id: "HCR-AI-T04",
+    name: "Paper Presentation",
+    type: "technical",
+    category: "Research",
+    venue: "D-Block",
+    formation: "Team (Max 4)",
+    staffCoords: [
+      "Ms. Ananth Angel - 9486778806"
+    ],
+    studentCoords: [
+      "Nimisha S - 9443935426",
+      "Kaviyazhagan C S - 9894218989",
+      "Sathiyabama A - 9345892573",
+      "Kishore - 9600895855"
+    ],
+    desc: "An academic platform for presenting innovative research ideas related to technology and real-world applications.",
+    instructions: [
+      "Presentation time: 8–10 minutes + Q&A",
+      "PPT format only"
+    ],
+    rules: [
+      "Maximum four members per team.",
+      "Laptop with internet is mandatory.",
+      "All participants must be present on time."
+    ]
+  },
+  {
+  id: "HCR-AI-T05",
+  name: "Code Relay",
+  type: "technical",
+  category: "Coding",
+  venue: "D-Block",
+  formation: "Team (2 Members)",
+  staffCoords: [
+    "Ms. T. Malarvizhi - 6382881800"
+  ],
+  studentCoords: [
+    "Tharani T - 6374467044",
+    "Srinika M - 7867810295",
+    "Harshini V - 8925294923",
+    "Dhanush V - 9788944296"
+  ],
+  desc: "Code Relay is a team-based coding competition where participants solve problems across Easy, Moderate, and Hard levels. The event focuses on logical thinking, speed, teamwork, and accuracy under strict time constraints.",
+  instructions: [
+    "Event consists of three rounds: Basic, Intermediate, and Advanced.",
+    "Basic Round – 20 minutes.",
+    "Intermediate Round – 25 minutes.",
+    "Advanced Round – 30 minutes.",
+    "All teams must participate in all rounds."
+  ],
+  rules: [
+    "Each team must consist of exactly two members.",
+    "Laptop with proper internet connection is mandatory.",
+    "Teams must report 30 minutes before the event.",
+    "Each round must follow the assigned coding paradigm.",
+    "Use of mobile phones or external storage devices is strictly prohibited.",
+    "Final submission must produce the correct output within the time limit."
+  ]
+},
+
+
+  {
+    id: "HCR-AI-NT01",
+    name: "IPL Auction",
+    type: "non-technical",
+    category: "Strategy Game",
+    venue: "D-Block",
+    formation: "Team (Max 7)",
+    staffCoords: [
+      "Mr. S. Chandra Mohan - 9042055385",
+      "Ms. S. Geeviga - 7339643813",
+      "Ms. K. Ansha - 8870711583"
+    ],
+    studentCoords: [
+      "Harikrishnan N - 9342588497",
+      "Dhivakar B - 9042200641",
+      "Dhanush M - 7907262392",
+      "JayaVishakan S - 8072619696"
+    ],
+    desc: "A simulated IPL auction where teams build squads using strategic bidding and cricket knowledge.",
+    instructions: [
+      "Virtual budget will be provided.",
+      "Players have base prices and categories."
+    ],
+    rules: [
+      "Team must not exceed budget.",
+      "Squad size: 15 players.",
+      "Misconduct leads to disqualification."
+    ]
+  },
+
+  {
+    id: "HCR-AI-NT02",
+    name: "Spark Session",
+    type: "non-technical",
+    category: "Debate",
+    venue: "D-Block",
+    formation: "Individual",
+    staffCoords: [
+      "Ms. T. Malarvizhi - 6382881800",
+      "Ms. R. Dhanya Shetty - 6380650856"
+    ],
+    studentCoords: [
+      "Sabapathi S - 8838780704",
+      "Sabarmathi T - 9345030649",
+      "Vishnu M - 8148271669",
+      "Sri Sandhya Shree D - 9787593334"
+    ],
+    desc: "A face-off debate event testing spontaneity, confidence, and persuasive speaking skills.",
+    instructions: [
+      "Topics assigned by organizers.",
+      "Participants speak for or against the topic."
+    ],
+    rules: [
+      "Strict time limits.",
+      "No mobile phones or notes allowed.",
+      "Offensive behavior leads to disqualification."
+    ]
+  }
+];
+
+document.addEventListener("DOMContentLoaded", () => {
+    const grid = document.getElementById('events-container');
+    const filters = document.querySelectorAll('.filter-btn');
+    const modal = document.getElementById('event-modal');
+    const modalContent = modal.querySelector('.relative.max-w-4xl');
+
+    // 1. RENDER ENGINE (Optimized for Mobile Performance)
+    function render(filter = 'all') {
+        if(!grid) return;
+        grid.innerHTML = "";
+        
+        const data = filter === 'all' 
+            ? eventDatabase 
+            : eventDatabase.filter(ev => ev.type.toLowerCase() === filter.toLowerCase());
+        
+        data.forEach((ev, i) => {
+            const card = document.createElement('div');
+            card.className = "group relative bg-white/5 border border-white/10 p-5 sm:p-6 hover:border-purple-500/50 transition-all duration-500 cursor-pointer overflow-hidden active:scale-[0.98]"; // Added active scale for touch feedback
+            
+card.innerHTML = `
+    <div class="card-scan"></div>
+    <div class="flex justify-between items-start mb-4 relative z-10">
+        <span class="font-mono-tech text-[9px] text-cyan-400 tracking-widest bg-cyan-950/30 border border-cyan-500/20 px-2 py-1 shadow-[0_0_8px_rgba(34,211,238,0.15)]">${ev.id}</span>
+        
+        <i class="ph ph-circuitry text-cyan-500/30 group-hover:text-cyan-400 transition-colors duration-300 text-xl group-hover:drop-shadow-[0_0_8px_rgba(34,211,238,0.8)]"></i>
+    </div>
+    
+    <h3 class="font-orbitron font-bold text-base sm:text-lg mb-2 text-slate-300 group-hover:text-white relative z-10 uppercase tracking-tight transition-colors">${ev.name}</h3>
+    
+    <p class="text-[11px] sm:text-xs text-slate-500 font-tech line-clamp-2 mb-6 relative z-10 group-hover:text-slate-400 transition-colors">${ev.desc}</p>
+    
+    <div class="flex justify-between items-center text-[9px] sm:text-[10px] font-mono-tech uppercase relative z-10">
+        <span class="text-slate-600 border-l border-cyan-500 pl-2 group-hover:text-slate-400 transition-colors">${ev.category}</span>
+        <span class="text-cyan-500 group-hover:text-cyan-400 font-bold transition-colors">ACCESS_NODE >></span>
+    </div>
+`;
+            
+            // Use touchend for faster mobile response, click as fallback
+            card.onclick = () => openModal(ev.id);
+            grid.appendChild(card);
+        });
+    }
+
+    // 2. MODAL LOGIC (With Mobile Scroll Lock)
+    function openModal(id) {
+        // Find the event
+        const ev = eventDatabase.find(e => e.id === id);
+        if(!ev) return;
+
+        // Populate Basic Info
+        document.getElementById('m-title').textContent = ev.name;
+        document.getElementById('m-desc').textContent = ev.desc;
+        document.getElementById('m-venue').textContent = ev.venue;
+        document.getElementById('m-category').textContent = ev.category;
+        document.getElementById('m-type').textContent = ev.formation || "Individual";
+
+        // --- NEW CODE: Populate Coordinators ---
+        // Uses "---" if no name is found in the database
+        document.getElementById('m-staffCoords').textContent = ev.staffCoords || "---"; 
+        document.getElementById('m-studentsCoords').textContent = ev.studentCoords || "---";
+        
+        // Populate Rules
+        const rulesList = document.getElementById('m-rules');
+        rulesList.innerHTML = ev.rules.map(r => `
+            <li class="flex items-start gap-3">
+                <span class="text-purple-500 mt-1">▶</span>
+                <span class="leading-relaxed">${r}</span>
+            </li>
+        `).join('');
+
+        // Show Modal
+        const modal = document.getElementById('event-modal');
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden'; // Lock background scroll
+    }
+
+    function closeModal() {
+        modal.classList.add('hidden');
+        document.body.style.overflow = ''; // Unlock background scroll
+    }
+
+    // Close on backdrop or X
+    document.getElementById('close-modal').onclick = closeModal;
+    document.getElementById('modal-backdrop').onclick = closeModal;
+
+    // 3. FILTER LOGIC
+    filters.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filters.forEach(b => b.classList.remove('tab-active', 'text-white'));
+            filters.forEach(b => b.classList.add('text-gray-500'));
+            
+            btn.classList.add('tab-active');
+            btn.classList.remove('text-gray-500');
+            btn.classList.add('text-white');
+            
+            render(btn.dataset.filter);
+        });
+    });
+
+    render();
+});
+    </script>
+        <script>
+        // Simple typewriter for the system status
+        const typeElement = document.getElementById('typewriter');
+        const text = "CORE_READY";
+        let i = 0;
+        function type() {
+            if (i < text.length) {
+                typeElement.innerHTML += text.charAt(i);
+                i++;
+                setTimeout(type, 150);
+            }
+        }
+        window.onload = type;
+</script>
+</body>
+</html>
+
+
+
+

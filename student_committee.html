@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Council | Technovegenza '26</title>
+    <link rel="icon" type="image/png" href="assets/images/main-logo.png">
+    <link rel="apple-touch-icon" href="assets/images/main-logo.png">    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+        :root {
+            --primary: #06b6d4;
+            --accent: #a855f7;
+            --bg-dark: #020202;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            overflow-x: hidden;
+        }
+
+        /* --- THUNDER CANVAS & FLASH --- */
+        #storm-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; pointer-events: none;
+        }
+        #flash-overlay {
+            position: fixed; inset: 0; background: white; opacity: 0;
+            pointer-events: none; z-index: 100; transition: opacity 0.1s;
+        }
+
+        /* --- CARD STYLES --- */
+        .student-card {
+            background: rgba(10, 10, 10, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        .student-card:hover {
+            border-color: rgba(6, 182, 212, 0.4);
+            box-shadow: 0 0 25px rgba(6, 182, 212, 0.15);
+            transform: translateY(-5px);
+        }
+
+        /* --- IMAGE FRAME --- */
+        .img-frame {
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+            background: #111;
+        }
+
+        /* --- TEXT GLITCH --- */
+        .glitch-active {
+            animation: glitch 0.2s cubic-bezier(.25, .46, .45, .94) both infinite;
+            color: #06b6d4;
+            text-shadow: 2px 2px #ff00ff;
+        }
+        @keyframes glitch {
+            0% { transform: translate(0) }
+            20% { transform: translate(-2px, 2px) }
+            40% { transform: translate(-2px, -2px) }
+            60% { transform: translate(2px, 2px) }
+            80% { transform: translate(2px, -2px) }
+            100% { transform: translate(0) }
+        }
+
+        /* --- SECTION HEADERS --- */
+        .dept-header {
+            border-left: 4px solid var(--primary);
+            padding-left: 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .dept-line {
+            flex-grow: 1;
+            height: 1px;
+            background: linear-gradient(90deg, var(--primary), transparent);
+            opacity: 0.3;
+        }
+    </style>
+</head>
+<body class="text-white selection:bg-cyan-500 selection:text-black">
+
+    <canvas id="storm-canvas"></canvas>
+    <div id="flash-overlay"></div>
+
+    <nav class="fixed top-0 w-full z-50 bg-black/80 backdrop-blur-xl border-b border-cyan-500/20">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-4 group">
+                <div class="p-2 border border-cyan-500/30 rounded group-hover:bg-cyan-500/10 transition">
+                    <i class="ph-bold ph-arrow-left text-cyan-400"></i>
+                </div>
+                <span class="font-orbitron font-bold text-xs uppercase">Return Home</span>
+            </a>
+            <div class="font-orbitron text-right hidden sm:block">
+                <p class="text-[9px] text-gray-500 uppercase tracking-widest">System Protocol</p>
+                <p class="text-sm text-cyan-400 font-bold">COUNCIL // 26</p>
+            </div>
+        </div>
+    </nav>
+
+    <section class="pt-32 pb-10 px-4 relative z-10 text-center">
+        <h1 class="text-5xl md:text-7xl font-black mb-4 font-orbitron tracking-tighter uppercase glitch-text">
+            CORE <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-600">COMMITTEE</span>
+        </h1>
+        <p class="text-gray-400 max-w-2xl mx-auto font-tech">
+            The neural network behind the operations.
+        </p>
+    </section>
+
+    <div id="main-container" class="max-w-7xl mx-auto px-4 pb-32 relative z-10 space-y-16">
+        </div>
+
+    <div class="fixed bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-cyan-500 to-transparent z-50 opacity-50"></div>
+
+    <script src="js/thunder.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            
+            // --- DATA ---
+            const departments = ["CSE", "ECE", "EEE", "IT", "MCT", "MECH", "VLSI", "CIVIL", "MBA", "AIDS"];
+            
+            const studentsData = [
+                // CSE
+                { name: "Deva Veera Kumaran S", dept: "CSE", year: "III Year", role: "Lead Coordinator", img: "deva1.png" },
+                { name: "Rithika P", dept: "CSE", year: "III Year", role: "Event Executive", img: "rithika.png" },
+                { name: "Prathiba V", dept: "CSE", year: "III Year", role: "Tech Lead", img: "prathiba.png" },
+                // ECE
+                { name: "Karan Kumar M", dept: "ECE", year: "III Year", role: "Lead Coordinator", img: "ece.jpeg" },
+                { name: "Arun Vasan T", dept: "ECE", year: "III Year", role: "Logistics", img: "ece1.jpeg" },
+                { name: "Abarna M", dept: "ECE", year: "III Year", role: "Event Head", img: "ece2.jpeg" },
+                // EEE
+                { name: "Cecil Ranson S. D", dept: "EEE", year: "III Year", role: "Lead Coordinator", img: "eee2.jpeg" },
+                { name: "Abuthahir S", dept: "EEE", year: "III Year", role: "Finance", img: "eee.jpeg" },
+                { name: "Mani Bala S", dept: "EEE", year: "III Year", role: "Technical", img: "eee1.jpeg" },
+                // IT
+                { name: "Rahul B", dept: "IT", year: "III Year", role: "Lead Coordinator", img: "it1.png" },
+                { name: "Monajkumar S", dept: "IT", year: "III Year", role: "Web Team", img: "it2.jpeg" },
+                { name: "Vinothkumar S", dept: "IT", year: "III Year", role: "Design", img: "it3.jpeg" },
+                //MCT
+                { name: "Vigesh S", dept: "MCT", year: "III Year", role: "Lead Coordinator", img: "mct3.jpeg" },
+                { name: "Logeshwaran E", dept: "MCT", year: "III Year", role: "Robotics Head", img: "mct2.jpeg" },
+                { name: "Sudhagar ", dept: "MCT", year: "III Year", role: "Operations", img: "mct1.jpeg" },
+                // MECH
+                { name: "Aravithan", dept: "MECH", year: "III Year", role: "Lead Coordinator", img: "mech1.jpeg" },
+                { name: "Thiru Kumaran V", dept: "MECH", year: "III Year", role: "CAD Lead", img: "mech2.jpeg" },
+                { name: "Durai Arasan M", dept: "MECH", year: "II Year", role: "Field Ops", img: "mech3.jpeg" },
+                // VLSI
+                { name: "Govind Sudarshan", dept: "VLSI", year: "II Year", role: "Lead Coordinator", img: "vlsi1.jpeg" },
+                { name: "Harshitha H", dept: "VLSI", year: "II Year", role: "Model Head", img: "vlsi2.jpeg" },
+                { name: "Manal A", dept: "VLSI", year: "II Year", role: "Structure Design", img: "vlsi3.jpeg" },
+                // CIVIL
+                { name: "Praveen Kumar Ravichandran", dept: "CIVIL", year: "III Year", role: "Lead Coordinator", img: "civil1.jpeg" },
+                { name: "Bharath S", dept: "CIVIL", year: "III Year", role: "Model Head", img: "civil2.jpeg" },
+                { name: "Malini R", dept: "CIVIL", year: "III Year", role: "Structure Design", img: "civil3.jpeg" },
+                // MBA  
+                { name: "Vetriselvan", dept: "MBA", year: "II Year", role: "Management Lead", img: "mba1.jpeg" },
+                { name: "Vijay.M", dept: "MBA", year: "II Year", role: "Marketing", img: "mba2.jpeg" },
+                { name: "Gayathri M", dept: "MBA", year: "II Year", role: "PR Head", img: "mba3.jpeg" },
+                // AIDS
+                { name: "Akilesh M", dept: "AIDS", year: "III Year", role: "Lead Coordinator", img: "aids.jpeg" },
+                { name: "Vijaya Lakshmi V", dept: "AIDS", year: "III Year", role: "AI Challenge Lead", img: "aids1.jpeg" },
+            ];
+
+            // --- RENDER LOGIC ---
+            const container = document.getElementById('main-container');
+
+            departments.forEach((dept, deptIndex) => {
+                // 1. Filter students for this department
+                const deptStudents = studentsData.filter(s => s.dept === dept);
+                if (deptStudents.length === 0) return;
+
+                // 2. Create Section HTML
+                const sectionHTML = `
+                    <div class="dept-section animate-fade-in" style="animation-delay: ${deptIndex * 100}ms">
+                        
+                        <div class="dept-header">
+                            <h2 class="text-3xl font-orbitron font-bold text-white tracking-widest">${dept}</h2>
+                            <div class="dept-line"></div>
+                            <span class="text-cyan-500 font-mono-tech text-xs opacity-70">SECTOR // 0${deptIndex + 1}</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            ${deptStudents.map((student, idx) => {
+                                const fallbackImg = `https://ui-avatars.com/api/?name=${student.name}&background=06b6d4&color=fff&size=256`;
+                                return `
+                                    <div class="student-card rounded-lg p-5 flex items-center gap-4 group">
+                                        <div class="w-20 h-20 flex-shrink-0 relative">
+                                            <div class="absolute -inset-1 bg-gradient-to-br from-cyan-500 to-purple-600 opacity-30 group-hover:opacity-100 transition duration-500 blur-sm rounded-full"></div>
+                                            <img src="${student.img}" 
+                                                 alt="${student.name}" 
+                                                 class="relative w-full h-full object-cover rounded-full border border-white/20 group-hover:border-cyan-400 transition"
+                                                 onerror="this.src='${fallbackImg}'">
+                                        </div>
+                                        
+                                        <div class="flex-grow">
+                                            <h3 class="text-lg font-bold font-orbitron text-white group-hover:text-cyan-400 transition">${student.name}</h3>
+                                            <p class="text-xs text-gray-400 font-mono-tech uppercase tracking-wider mb-1">${student.role}</p>
+                                            <div class="text-[10px] inline-block px-2 py-0.5 bg-white/5 border border-white/10 rounded text-cyan-500/80">
+                                                ${student.year}
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+
+                // 3. Append to Container
+                container.innerHTML += sectionHTML;
+            });
+        });
+        document.addEventListener("DOMContentLoaded", () => {
+    
+    // ==============================================
+    // THUNDER VISUAL ENGINE
+    // ==============================================
+    const canvas = document.getElementById('storm-canvas');
+    if (!canvas) {
+        console.error("Storm Canvas not found");
+        return;
+    }
+
+    const ctx = canvas.getContext('2d', { alpha: false });
+    const flashOverlay = document.getElementById('flash-overlay');
+    
+    // Elements to Glitch when thunder strikes
+    const heroText = document.querySelector('h1'); 
+
+    let w, h;
+    let bolts = [];
+
+    const resize = () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+    };
+    window.addEventListener('resize', resize);
+    resize();
+
+    class Bolt {
+        constructor() {
+            this.segments = [];
+            this.life = 0;
+            this.maxLife = 12; // Controls duration of bolt
+            this.alpha = 1;
+            let x = Math.random() * w;
+            let y = 0;
+            while(y < h) {
+                let nextX = x + (Math.random() - 0.5) * 160; 
+                let nextY = y + Math.random() * 50 + 30;
+                this.segments.push({x, y, nextX, nextY});
+                x = nextX;
+                y = nextY;
+            }
+        }
+        draw() {
+            this.life++;
+            this.alpha = 1 - (this.life / this.maxLife);
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(200, 230, 255, ${this.alpha})`;
+            ctx.lineWidth = 2.5;
+            ctx.shadowBlur = 30;
+            ctx.shadowColor = "rgba(6, 182, 212, 0.9)"; // Cyan Glow
+            for(let seg of this.segments) {
+                ctx.moveTo(seg.x, seg.y);
+                ctx.lineTo(seg.nextX, seg.nextY);
+            }
+            ctx.stroke();
+        }
+    }
+
+    const triggerFlash = () => {
+        // Flash Screen
+        if(flashOverlay) {
+            flashOverlay.style.opacity = "0.2"; 
+            
+            // Trigger Glitch on Title
+            if(heroText) heroText.classList.add('glitch-active');
+            
+            setTimeout(() => { 
+                flashOverlay.style.opacity = "0"; 
+                if(heroText) heroText.classList.remove('glitch-active');
+            }, 120);
+        }
+    };
+
+    const loop = () => {
+        // Dark background clear
+        ctx.fillStyle = "#020202"; // Match CSS bg-dark
+        ctx.fillRect(0, 0, w, h);
+        
+        for (let i = bolts.length - 1; i >= 0; i--) {
+            bolts[i].draw();
+            if (bolts[i].life > bolts[i].maxLife) bolts.splice(i, 1);
+        }
+        requestAnimationFrame(loop);
+    };
+
+    const scheduleNextStrike = () => {
+        // Random time between 1 and 4 seconds
+        const delay = Math.random() * 3000 + 1000;
+        setTimeout(() => {
+            bolts.push(new Bolt());
+            triggerFlash();
+            // 30% chance of a double strike
+            if(Math.random() < 0.3) {
+                setTimeout(() => { bolts.push(new Bolt()); }, 100);
+            }
+            scheduleNextStrike();
+        }, delay);
+    };
+
+    // Start Animation
+    loop();
+    scheduleNextStrike();
+});
+    </script>
+</body>
+</html>

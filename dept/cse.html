@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSE - HECURA | Technovegenza '26</title>
+    <link rel="icon" type="image/png" href="main-logo.png">
+    <link rel="apple-touch-icon" href="assets/images/main-logo.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+        :root { --primary: #a855f7; }
+        .font-mono-tech { font-family: 'Share Tech Mono', monospace; }
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+        
+        /* BACKGROUND WATERMARK - Responsive Width */
+        .bg-watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80vw;
+            max-width: 600px;
+            opacity: 0.05;
+            pointer-events: none;
+            z-index: 1;
+            filter: grayscale(1) brightness(2);
+        }
+
+        #neural-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; pointer-events: none;
+            background: radial-gradient(circle at center, #0a0510 0%, #020202 100%);
+        }
+
+        .tab-active {
+            background: linear-gradient(to bottom, rgba(168, 85, 247, 0.2), rgba(168, 85, 247, 0.05));
+            border-color: var(--primary) !important;
+            color: #fff !important;
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.2);
+            position: relative;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: var(--primary); }
+
+        /* SCANLINE ANIMATION */
+        .card-scan {
+            position: absolute; inset: 0;
+            background: linear-gradient(to bottom, transparent 50%, rgba(168, 85, 247, 0.05) 50.5%, transparent 51%);
+            background-size: 100% 8px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .group:hover .card-scan { opacity: 1; animation: scanMove 3s linear infinite; }
+        @keyframes scanMove { from { background-position: 0 0; } to { background-position: 0 100%; } }
+
+        /* Mobile Header Fix */
+        @media (max-width: 640px) {
+            .hero-title { font-size: 3.5rem; line-height: 1; }
+        }
+    </style>
+</head>
+<body class="bg-[#020202] text-white selection:bg-purple-500 selection:text-black overflow-x-hidden font-tech">
+
+    <canvas id="neural-canvas"></canvas>
+    <img src="../assets/images/Logo-CSE.png" class="bg-watermark" alt="Watermark">
+
+    <nav class="fixed top-0 w-full z-50 bg-black/80 backdrop-blur-xl border-b border-purple-500/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
+            <a href="../departments.html" class="flex items-center gap-2 sm:gap-4 group">
+                <div class="p-1.5 sm:p-2 border border-purple-500/30 rounded group-hover:bg-purple-500/10 transition">
+                    <i class="ph-bold ph-caret-left text-purple-400 text-sm sm:text-base"></i>
+                </div>
+                <div>
+                    <span class="block font-orbitron font-bold tracking-widest text-[7px] sm:text-[9px] text-purple-500/60 uppercase">Return to</span>
+                    <span class="font-orbitron font-bold tracking-widest text-[10px] sm:text-xs text-gray-300 group-hover:text-white transition uppercase">Sector Select</span>
+                </div>
+            </a>
+            
+            <div class="flex items-center gap-3 sm:gap-4">
+                <div class="text-right font-orbitron">
+                    <p class="text-[7px] sm:text-[9px] text-gray-500 tracking-widest uppercase">Sector</p>
+                    <p class="text-[10px] sm:text-sm text-purple-400 font-bold tracking-tighter">HECURA // 01</p>
+                </div>
+                <div class="h-8 w-8 sm:h-10 sm:w-10 bg-purple-500/10 border border-purple-500/30 flex items-center justify-center rounded shadow-[0_0_15px_rgba(168,85,247,0.2)]">
+                    <img src="../assets/images/Logo-CSE.png" class="h-5 sm:h-6 w-auto">
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="pt-32 sm:pt-40 pb-12 px-4 sm:px-6 relative z-10">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex flex-col items-center text-center">
+                <div class="inline-flex items-center gap-2 sm:gap-3 bg-purple-950/20 border border-purple-500/30 px-4 sm:px-5 py-2 rounded-full mb-6 sm:mb-8 backdrop-blur-md">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-purple-500"></span>
+                    </span>
+                    <p class="font-mono-tech text-purple-400 text-[10px] sm:text-xs tracking-widest uppercase">
+                        System: <span id="typewriter"></span><span class="animate-pulse">_</span>
+                    </p>
+                </div>
+
+                <h1 class="hero-title text-5xl md:text-9xl font-black mb-6 font-orbitron tracking-tighter text-white uppercase leading-none">
+                    HECURA <span class="text-transparent bg-clip-text bg-gradient-to-t from-purple-800 to-purple-400">FORTRESS</span>
+                </h1>
+
+<div class="max-w-2xl mx-auto mb-8 sm:mb-12 px-4">
+    <div class="relative group">
+        <div class="absolute -inset-1 bg-purple-500/20 blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
+        
+        <div class="relative flex items-center gap-4 bg-purple-950/20 border border-purple-500/40 p-4 sm:p-5 rounded-lg backdrop-blur-md">
+            <div class="flex-shrink-0 w-10 h-10 border border-purple-500/50 rounded flex items-center justify-center bg-purple-500/10">
+                <i class="ph-fill ph-identification-card text-purple-400 text-xl animate-pulse"></i>
+            </div>
+            
+            <div class="text-left">
+                <p class="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-purple-400 mb-1">Status: Information Dispatch</p>
+                <p class="text-gray-200 text-xs sm:text-sm leading-relaxed font-medium">
+                    The <span class="text-purple-400 font-bold">Participation ID </span>will be provided at the registration desk on the symposium day.
+                    At the desk, you can select and register for<span class="text-purple-400 font-bold"> multiple events</span>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+                <div class="flex flex-wrap justify-center gap-2 p-1 bg-white/5 backdrop-blur-md border border-white/10 rounded-lg w-full sm:w-auto">
+                    <button class="filter-btn tab-active flex-1 sm:flex-none px-4 sm:px-8 py-2.5 sm:py-3 rounded-md font-orbitron text-[9px] sm:text-[11px] font-bold tracking-[0.1em] sm:tracking-[0.2em] transition-all uppercase" data-filter="all">ALL</button>
+                    <button class="filter-btn flex-1 sm:flex-none px-4 sm:px-8 py-2.5 sm:py-3 rounded-md font-orbitron text-[9px] sm:text-[11px] font-bold tracking-[0.1em] sm:tracking-[0.2em] text-gray-500 hover:text-white transition-all uppercase" data-filter="technical">TECH</button>
+                    <button class="filter-btn flex-1 sm:flex-none px-4 sm:px-8 py-2.5 sm:py-3 rounded-md font-orbitron text-[9px] sm:text-[11px] font-bold tracking-[0.1em] sm:tracking-[0.2em] text-gray-500 hover:text-white transition-all uppercase" data-filter="non-technical">NON_TECH</button>
+                    <button class="filter-btn flex-1 sm:flex-none px-4 sm:px-8 py-2.5 sm:py-3 rounded-md font-orbitron text-[9px] sm:text-[11px] font-bold tracking-[0.1em] sm:tracking-[0.2em] text-gray-500 hover:text-white transition-all uppercase" data-filter="flagship">FLAGSHIP</button>
+                    <button class="filter-btn flex-1 sm:flex-none px-4 sm:px-8 py-2.5 sm:py-3 rounded-md font-orbitron text-[9px] sm:text-[11px] font-bold tracking-[0.1em] sm:tracking-[0.2em] text-gray-500 hover:text-white transition-all uppercase" data-filter="ESportz">ESportz</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="pb-24 sm:pb-32 px-4 sm:px-6 relative z-10">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8" id="events-container">
+            </div>
+    </section>
+
+    <div id="event-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/95 backdrop-blur-md" id="modal-backdrop"></div>
+        
+        <div class="relative w-full max-w-4xl bg-[#080808] border border-purple-500/50 rounded shadow-2xl overflow-hidden flex flex-col md:flex-row max-h-[90vh]">
+            
+            <div class="w-full md:w-1/3 bg-purple-950/10 border-b md:border-b-0 md:border-r border-white/5 p-6 sm:p-8 flex flex-row md:flex-col items-center md:items-start gap-4 md:gap-0">
+                <div class="w-16 h-16 md:w-24 md:h-24 md:mb-6 p-3 border border-purple-500/20 rounded-full bg-black/50 shrink-0">
+                    <img src="../assets/images/Logo-CSE.png" class="w-full h-full object-contain">
+                </div>
+                
+                <div class="flex-1 w-full">
+                    <div id="m-category" class="inline-block text-purple-500 font-mono-tech text-[9px] sm:text-[10px] tracking-widest border border-purple-500/30 px-3 py-1 rounded-full mb-4 sm:mb-6">CATEGORY</div>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-1 gap-4 w-full text-left">
+                        <div>
+                            <p class="text-[8px] sm:text-[10px] text-gray-500 uppercase font-orbitron mb-0.5">Location</p>
+                            <p id="m-venue" class="text-xs sm:text-sm text-white font-bold">---</p>
+                        </div>
+                        <div>
+                            <p class="text-[8px] sm:text-[10px] text-gray-500 uppercase font-orbitron mb-0.5">Formation</p>
+                            <p id="m-type" class="text-xs sm:text-sm text-white font-bold">---</p>
+                        </div>
+                        <div>
+                            <p class="text-[8px] sm:text-[10px] text-gray-500 uppercase font-orbitron mb-0.5">Staff Coordinator</p>
+                            <p id="m-staffCoords" class="text-xs sm:text-sm text-white font-bold">---</p>
+                        </div>
+                        <div>
+                            <p class="text-[8px] sm:text-[10px] text-gray-500 uppercase font-orbitron mb-0.5">Student Coordinator</p>
+                            <p id="m-studentsCoords" class="text-xs sm:text-sm text-white font-bold">---</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex-1 flex flex-col min-h-0">
+                <div class="p-6 sm:p-8 pb-4">
+                    <div class="flex justify-between items-start mb-2">
+                        <h2 id="m-title" class="text-2xl sm:text-4xl font-black font-orbitron text-white leading-tight uppercase">Event Title</h2>
+                        <button id="close-modal" class="p-2 text-gray-500 hover:text-white transition">
+                            <i class="ph ph-x text-2xl"></i>
+                        </button>
+                    </div>
+                    <div class="h-1 w-16 sm:w-20 bg-purple-600"></div>
+                </div>
+
+                <div class="flex-1 p-6 sm:p-8 pt-0 overflow-y-auto custom-scrollbar font-tech">
+                    <p id="m-desc" class="text-gray-400 text-sm sm:text-base mb-6 sm:mb-8 leading-relaxed italic">Description...</p>
+                    <h4 class="font-orbitron text-purple-400 text-[10px] sm:text-xs tracking-[0.3em] mb-4 uppercase">Operational Rules:</h4>
+                    <ul id="m-rules" class="space-y-3 sm:space-y-4 text-xs sm:text-sm text-gray-300">
+                    </ul>
+                </div>
+
+                <div class="p-6 sm:p-8 bg-black border-t border-white/5">
+                    <a href="https://docs.google.com/forms/d/e/1FAIpQLScS8tZsgR1AUiq99JgrXc41lRCkG0G0csl_OD_t4mev2NVmVw/viewform?fbzx=7923889561156511508" class="block w-full text-center py-3 sm:py-4 bg-purple-600 hover:bg-purple-500 text-white font-black font-orbitron text-xs sm:text-sm tracking-[0.2em] transition-all transform active:scale-95">
+                        AUTHORIZE REGISTRATION
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+/**
+ * HECURA OS ENGINE - CSE EXCLUSIVE 2026
+ * Core logic for event rendering, filtering, and modal injection.
+ */
+
+const eventDatabase = [
+
+
+    // ================= TECHNICAL EVENTS =================
+    {
+        id: "HCR-T01",
+        name: "Frontend Jam",
+        type: "technical",
+        category: "Vibe Coding",
+        venue: "CC3 (Lab-3)",
+        formation:"Individual",
+        staffCoords: "P Manimozhi",
+        studentCoords: "J Vasantha kumar - 9361609206",
+        coord: "Web Dev Cell",
+        desc: "Theme-based frontend creativity challenge. Build visually striking and smooth-performing web interfaces live. Focus on UI/UX and aesthetic 'vibe'.",
+        rules: [
+            "Frontend only — backend not required.",
+            "No full-template copying; original work only.",
+            "Onspot Theme and Theme adherence is mandatory.",
+            "Project must be built live during the event.",
+            "Pre-built projects are not allowed."
+        ]
+    },
+    {
+        id: "HCR-T02",
+        name: "Tech Clash",
+        type: "technical",
+        category: "Debate",
+        venue: "III Floor (D-309)",
+        formation: "1 vs 1",
+        staffCoords: "R Yoga",
+        studentCoords: "Palani kumar - 9342110476",
+        coord: "Technical Society",
+        desc: "Defend opposing viewpoints on technology topics using logic and facts. It emphasizes intelligent argumentation over volume.",
+        rules: [
+            "Switching sides is not allowed once chosen.",
+            "Arguments must be fact and logic based.",
+            "No personal attacks or insults.",
+            "Respect speaking time limits.",
+            "Professional language required."
+        ]
+    },
+    {
+        id: "HCR-T03",
+        name: "Prompt to Pixel",
+        type: "technical",
+        category: "AI Design",
+        venue: "CC3 (Lab-3)",
+        formation: "Individual",
+        staffCoords: "Rathnamala J",
+        studentCoords: "S. Gokul - 8838295551",
+        coord: "AI Research Wing",
+        desc: "Prompt to Pixel is an AI design challenge where participants recreate a displayed design using only text prompts in the provided AI tool. No drawing or manual editing allowed.",
+        rules: [
+            "Text prompts only — no manual design.",
+            "No image uploads or references.",
+            "Only the provided AI tool allowed.",
+            "Onspot theme and prompts must be written live.",
+            "No saved or pre-written prompts."
+        ]
+    },
+    {
+        id: "HCR-T04",
+        name: "Ideathon",
+        type: "technical",
+        category: "Innovation",
+        venue: "III Floor (D-310)",
+        formation: "Team (1-4)",
+        staffCoords: " R Nithyadevi",
+        studentCoords: "M.Sriram - 7558105166",
+        coord: "Innovation Hub",
+        desc: "Ideathon is an innovation-focused challenge where participants identify real-world problems and propose technology-driven solutions. Focus is on logic, feasibility, and presentation.",
+        rules: [
+            "One idea per team/individual.",
+            "Can be conceptual or developed.",
+            "Must include problem, solution, tech stack, and impact.",
+            "Strict presentation time limit.",
+            "Plagiarism leads to disqualification."
+        ]
+    },
+    {
+        id: "HCR-T05",
+        name: "Project Presentation",
+        type: "technical",
+        category: "Showcase",
+        venue: "III Floor (D-310)",
+        formation: "Team/Individual",
+        staffCoords: "Suba Priyadharshini A",
+        studentCoords: "M.Sriram - 7558105166",
+        coord: "Project Cell",
+        desc: "Participants present completed or conceptual technical projects explaining functionality, purpose, and impact to judges.",
+        rules: [
+            "One project per team/individual.",
+            "Fully built or conceptual allowed.",
+            "Explain problem, solution, tech stack.",
+            "Answer judges’ questions.",
+            "Judges’ decision is final."
+        ]
+    },
+    {
+        id: "HCR-T06",
+        name: "Mind Relay",
+        type: "technical",
+        category: "Puzzle",
+        venue: "III Floor (D-311)",
+        formation: "Individual",
+        staffCoords: "Gowrishankar R",
+        studentCoords: "Alagumalai - 8870101218",
+        coord: "Logic Society",
+        desc: "A team-based folded-paper puzzle relay where members solve logic problems sequentially to progress.",
+        rules: [
+            "Only one puzzle opened at a time.",
+            "Sequential participation required.",
+            "Only active member may write answers.",
+            "No external help or devices.",
+            "Fastest completion wins."
+        ]
+    },
+    {
+        id: "HCR-T07",
+        name: "Brand-Craft",
+        type: "technical",
+        category: "Design",
+        venue: "III (D-305)",
+        formation: "Individual",
+        staffCoords: "Sathya C",
+        studentCoords: "Jashwin ram - 6380817980",
+        coord: "Creative Wing",
+        desc: "Participants design a professional logo based on a provided brand theme, focusing on identity and storytelling.",
+        rules: [
+            "Theme/brand revealed at start.",
+            "One original logo required.",
+            "No templates or pre-made assets.",
+            "Must reflect brand identity.",
+            "Bring your own laptop or mobile phone."
+        ]
+    },
+    {
+        id: "HCR-T08",
+        name: "Bug Bash",
+        type: "technical",
+        category: "Debugging",
+        venue: "CC 1 (Lab-1)",
+        formation: "Individual",
+        staffCoords: "S Abirami",
+        studentCoords: "Elavarasan –  9361583874",
+        coord: "Dev-Ops Team",
+        desc: "Participants debug faulty programs containing syntax, logical, and runtime errors under intense time pressure.",
+        rules: [
+    "Each participant must answer debugging-based MCQ questions.",
+    "Questions focus on identifying bugs, errors, or incorrect logic.",
+    "Only one correct option is allowed per question.",
+    "No external resources, AI tools, or internet usage permitted.",
+    "Ranking is based on accuracy and total score."
+        ]
+    },
+    {
+        id: "HCR-T09",
+        name: "Blind Code",
+        type: "technical",
+        category: "Coding",
+        venue: "CC 2 (Lab-2)",
+        formation: "Individual",
+        staffCoords: "Muthupriya N",
+        studentCoords: "Pravin S - 8124021859",
+        coord: "Code Masters",
+        desc: "Test your muscle memory and logic. Code blindly after briefly viewing reference code. Monitor stays off until final run.",
+        rules: [
+            "The reference code will be provided to you.",
+            "Screen remains off while coding.",
+            "Only one execution allowed at the end.",
+            "No edits after final run.",
+            "External help prohibited."
+        ]
+    },
+    {
+        id: "HCR-T10",
+        name: "Speed-Keys",
+        type: "technical",
+        category: "Typing",
+        venue: "CC 2 (Lab-2)",
+        formation: "Individual",
+        coord: "Keyboard Warriors",
+        staffCoords: "Gowri J",
+        studentCoords: "Reno acden - 8903431806",
+        desc: "A competitive typing challenge conducted on Monkeytype focusing on speed and accuracy.",
+        rules: [
+            "Typed on Monkeytype platform.",
+            "Accuracy prioritized over WPM.",
+            "No macros or auto-typing tools.",
+            "Fixed test mode/time.",
+            "Highest accuracy ranks first."
+        ]
+    },
+
+    // ================= NON-TECHNICAL EVENTS =================
+    {
+        id: "HCR-NT01",
+        name: "Fake It",
+        type: "non-technical",
+        category: "Social Deduction",
+        venue: "III Floor (A-305)",
+        formation: "Group",
+        staffCoords: "S Kanchana",
+        studentCoords: "Rishi R - 9600226668",
+        coord: "Social Cell",
+        desc: "Imposter Protocol: One player is the imposter without knowing the secret word while others try to identify them via indirect questioning.",
+        rules: [
+            "One imposter per round.",
+            "Word must not be spoken directly.",
+            "Players ask indirect questions to verify teammates.",
+            "Group votes to eliminate imposter.",
+            "Imposter wins if they guess the word."
+        ]
+    },
+    {
+        id: "HCR-NT02",
+        name: "Meme-Forge",
+        type: "non-technical",
+        category: "Creativity",
+        venue: "III Floor (A-306)",
+        formation: "Individual",
+        staffCoords: "S Gomathi",
+        studentCoords: "Jayaprakash - 8015924606",
+        coord: "Design Wing",
+        desc: "Create original memes from provided situations using organizer templates. High-tier humor and relevance required.",
+        rules: [
+            "Use provided templates only.",
+            "Originality is key — no reposts.",
+            "No offensive or NSFW content.",
+            "Judged on humor and creativity.",
+            "Time-bound creation (30 mins)."
+        ]
+    },
+    {
+        id: "HCR-NT03",
+        name: "Silent Signals",
+        type: "non-technical",
+        category: "Fun",
+        venue: "III Floor (A-307)",
+        formation: "Team (2-3)",
+        staffCoords: " K Thenmozhi ",
+        studentCoords: "Darwin - 6379938719",
+        coord: "Cultural Cell",
+        desc: "Dumb Charades challenge where players act out prompts without speaking.",
+        rules: [
+            "No speaking or sounds.",
+            "Team guesses within time.",
+            "No letter hinting.",
+            "Skipping may incur penalty.",
+            "Correct guess earns points."
+        ]
+    },
+    {
+        id: "HCR-NT04",
+        name: "Frame the Moment",
+        type: "non-technical",
+        category: "Photography",
+        venue: "III Floor (A-306)",
+        formation: "Individual",
+        staffCoords: "Rohini M",
+        studentCoords: "Lingeshwaran - 6381623114",
+        coord: "Photography Club",
+        desc: "Participants capture a theme-based photograph within campus without editing.",
+        rules: [
+            "Theme announced on spot.",
+            "Campus photos only.",
+            "No editing or filters.",
+            "One submission only.",
+            "Judged on storytelling."
+        ]
+    },
+    {
+        id: "HCR-NT05",
+        name: "Connexion",
+        type: "non-technical",
+        category: "Quiz",
+        venue: "III Floor (A-308)",
+        formation: "Team (2)",
+        staffCoords: "Anbarasan P",
+        studentCoords: "Jai sriram - 8610297360",
+        coord: "Quiz Club",
+        desc: "Teams connect visual clues to identify songs.",
+        rules: [
+            "Image sequence clues.",
+            "One answer per round.",
+            "No external help.",
+            "Timed answering.",
+            "Fastest correct wins."
+        ]
+    },
+    {
+        id: "HCR-NT06",
+        name: "Sticker on My Forehead",
+        type: "non-technical",
+        category: "Fun",
+        venue: "III Floor (D-306)",
+        formation: "2 Players",
+        staffCoords: "Gowri J",
+        studentCoords: "Jeeva - 8618590571",
+        coord: "Social Cell",
+        desc: "Players guess their assigned character by asking yes/no questions.",
+        rules: [
+            "Two players per round.",
+            "Yes/No questions only.",
+            "No direct guessing initially.",
+            "One question per turn.",
+            "First correct guess wins."
+        ]
+    },
+        // ================= FLAGSHIP EVENTS =================
+    {
+        id: "HCR-FS01",
+        name: "Checkmate Rush (Chess)",
+        type: "flagship",
+        category: "Board Game",
+        venue: "III Floor (D-304)",
+        formation: "Individual",
+        staffCoords: "Rajesh",
+        studentCoords: "Nandhakumar - 9159331639",
+        coord: "Contact Event Desk",
+        desc: "Checkmate Rush is a fast-paced blitz chess competition where players battle using strategy, calculation, and time-pressure decision making. With the clock ticking, only sharp minds survive the board.",
+        rules: [
+            "Matches played in Blitz format.",
+            "Time control: 3+0 or 5+0 (Blitz).",
+            "Players must use their own Chess.com accounts.",
+            "No engines or external assistance allowed.",
+            "Fair play violations lead to disqualification."
+        ]
+    },
+    {
+        id: "HCR-FS02",
+        name: "Strike & Pocket (Carrom)",
+        type: "flagship",
+        category: "Board Game",
+        venue: "III Floor (D-304)",
+        formation: "Singles/Doubles",
+        staffCoords: "Rajesh",
+        studentCoords: "Selva Pandi - 9360937120",
+        coord: "Contact Event Desk",
+        desc: "A competitive carrom showdown where precision, control, and board strategy decide the champion. Players must pocket coins efficiently while maintaining fouls under control.",
+        rules: [
+            "Standard carrom rules apply.",
+            "Coin toss decides the first strike.",
+            "Fouls result in penalty coin placement.",
+            "Queen must be covered legally.",
+            "Judges’ decision is final."
+        ]
+    },
+    // ================= FLAGSHIP ESPORTS EVENTS =================
+{
+    id: "HCR-ES01",
+    name: "Kill to Earn (Free Fire)",
+    type: "Esportz",
+    category: "Esports",
+    venue: "III Floor (D-303)",
+    formation: "Solo Battle Royale",
+    staffCoords: "Gowri Shankar R",
+    studentCoords: "Mohamed Fazil - 8754077608",    
+    coord: "Contact Event Desk",
+    desc: "Firestorm Arena is an intense solo Battle Royale challenge where survival and aggression go hand in hand. Players earn rewards for every elimination, and only the smartest fighters make it to the end.",
+    rules: [
+        "Solo Battle Royale mode only.",
+        "Each kill earns ₹10.",
+        "Players must use their own Free Fire accounts.",
+        "Use of hacks, mods, or emulators is strictly prohibited.",
+        "Any unfair gameplay leads to immediate disqualification."
+    ]
+},
+{
+    id: "HCR-ES02",
+    name: "Chicken Dinner (BGMI)",
+    type: "Esportz",
+    category: "Esports",
+    venue: "III Floor (D-302)",
+    formation: "Solo Battle Royale",
+    coord: "Contact Event Desk",
+    staffCoords: "Gowri Shankar R",
+    studentCoords: "Arul Raj - 6374085734",
+    desc: "Last Circle Showdown is a high-stakes BGMI solo Battle Royale event where precision, positioning, and survival instincts decide the winner. Every elimination counts, and the last player standing proves true dominance.",
+    rules: [
+        "Solo Battle Royale mode only.",
+        "Each kill earns ₹10.",
+        "Players must use their own BGMI accounts.",
+        "No third-party tools, hacks, or scripts allowed.",
+        "Violation of fair play rules results in disqualification."
+    ]
+},    
+];
+
+document.addEventListener("DOMContentLoaded", () => {
+    const grid = document.getElementById('events-container');
+    const filters = document.querySelectorAll('.filter-btn');
+    const modal = document.getElementById('event-modal');
+    const modalContent = modal.querySelector('.relative.max-w-4xl');
+
+    // 1. RENDER ENGINE (Optimized for Mobile Performance)
+    function render(filter = 'all') {
+        if(!grid) return;
+        grid.innerHTML = "";
+        
+        const data = filter === 'all' 
+            ? eventDatabase 
+            : eventDatabase.filter(ev => ev.type.toLowerCase() === filter.toLowerCase());
+        
+        data.forEach((ev, i) => {
+            const card = document.createElement('div');
+            card.className = "group relative bg-white/5 border border-white/10 p-5 sm:p-6 hover:border-purple-500/50 transition-all duration-500 cursor-pointer overflow-hidden active:scale-[0.98]"; // Added active scale for touch feedback
+            
+            card.innerHTML = `
+                <div class="card-scan"></div>
+                <div class="flex justify-between items-start mb-4 relative z-10">
+                    <span class="font-mono-tech text-[9px] text-purple-500 tracking-widest bg-purple-500/10 border border-purple-500/20 px-2 py-1">${ev.id}</span>
+                    <i class="ph ph-cpu text-purple-500/30 group-hover:text-purple-500 transition-colors text-xl"></i>
+                </div>
+                <h3 class="font-orbitron font-bold text-base sm:text-lg mb-2 text-gray-200 group-hover:text-white relative z-10 uppercase tracking-tight">${ev.name}</h3>
+                <p class="text-[11px] sm:text-xs text-gray-500 font-tech line-clamp-2 mb-6 relative z-10">${ev.desc}</p>
+                <div class="flex justify-between items-center text-[9px] sm:text-[10px] font-mono-tech uppercase relative z-10">
+                    <span class="text-gray-600 border-l border-purple-500 pl-2">${ev.category}</span>
+                    <span class="text-purple-500 font-bold">VIEW_DATA >></span>
+                </div>
+            `;
+            
+            // Use touchend for faster mobile response, click as fallback
+            card.onclick = () => openModal(ev.id);
+            grid.appendChild(card);
+        });
+    }
+
+    // 2. MODAL LOGIC (With Mobile Scroll Lock)
+    function openModal(id) {
+        // Find the event
+        const ev = eventDatabase.find(e => e.id === id);
+        if(!ev) return;
+
+        // Populate Basic Info
+        document.getElementById('m-title').textContent = ev.name;
+        document.getElementById('m-desc').textContent = ev.desc;
+        document.getElementById('m-venue').textContent = ev.venue;
+        document.getElementById('m-category').textContent = ev.category;
+        document.getElementById('m-type').textContent = ev.formation || "Individual";
+
+        // --- NEW CODE: Populate Coordinators ---
+        // Uses "---" if no name is found in the database
+        document.getElementById('m-staffCoords').textContent = ev.staffCoords || "---"; 
+        document.getElementById('m-studentsCoords').textContent = ev.studentCoords || "---";
+        
+        // Populate Rules
+        const rulesList = document.getElementById('m-rules');
+        rulesList.innerHTML = ev.rules.map(r => `
+            <li class="flex items-start gap-3">
+                <span class="text-purple-500 mt-1">▶</span>
+                <span class="leading-relaxed">${r}</span>
+            </li>
+        `).join('');
+
+        // Show Modal
+        const modal = document.getElementById('event-modal');
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden'; // Lock background scroll
+    }
+
+    function closeModal() {
+        modal.classList.add('hidden');
+        document.body.style.overflow = ''; // Unlock background scroll
+    }
+
+    // Close on backdrop or X
+    document.getElementById('close-modal').onclick = closeModal;
+    document.getElementById('modal-backdrop').onclick = closeModal;
+
+    // 3. FILTER LOGIC
+    filters.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filters.forEach(b => b.classList.remove('tab-active', 'text-white'));
+            filters.forEach(b => b.classList.add('text-gray-500'));
+            
+            btn.classList.add('tab-active');
+            btn.classList.remove('text-gray-500');
+            btn.classList.add('text-white');
+            
+            render(btn.dataset.filter);
+        });
+    });
+
+    render();
+});
+    </script>
+    <script>
+        // Simple typewriter for the system status
+        const typeElement = document.getElementById('typewriter');
+        const text = "CORE_READY";
+        let i = 0;
+        function type() {
+            if (i < text.length) {
+                typeElement.innerHTML += text.charAt(i);
+                i++;
+                setTimeout(type, 150);
+            }
+        }
+        window.onload = type;
+</script>
+</body>
+</html>
